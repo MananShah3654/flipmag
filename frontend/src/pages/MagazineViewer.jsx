@@ -187,14 +187,22 @@ const MagazineViewer = () => {
             mobileScrollSupport={false}
             onFlip={onFlip}
             className="magazine-book"
+            startPage={0}
+            drawShadow={true}
+            flippingTime={1000}
+            usePortrait={true}
+            startZIndex={0}
+            autoSize={true}
+            clickEventForward={true}
           >
-            {mockData.magazinePages.map((page, index) => (
-              <MagazinePage 
-                key={index} 
-                pageData={page} 
-                pageNumber={index}
-                isActive={currentPage === index}
-              />
+            {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
+              <div key={index} className="page">
+                <MagazinePage 
+                  pageData={page} 
+                  pageNumber={index}
+                  isActive={currentPage === index}
+                />
+              </div>
             ))}
           </HTMLFlipBook>
         </motion.div>
