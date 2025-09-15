@@ -46,19 +46,31 @@ const MagazineViewer = () => {
 
   const nextPage = () => {
     if (flipBookRef.current) {
-      flipBookRef.current.pageFlip().flipNext();
+      try {
+        flipBookRef.current.pageFlip().flipNext();
+      } catch (error) {
+        console.error('Error flipping to next page:', error);
+      }
     }
   };
 
   const prevPage = () => {
     if (flipBookRef.current) {
-      flipBookRef.current.pageFlip().flipPrev();
+      try {
+        flipBookRef.current.pageFlip().flipPrev();
+      } catch (error) {
+        console.error('Error flipping to previous page:', error);
+      }
     }
   };
 
   const goToPage = (pageNumber) => {
     if (flipBookRef.current) {
-      flipBookRef.current.pageFlip().flip(pageNumber);
+      try {
+        flipBookRef.current.pageFlip().flip(pageNumber);
+      } catch (error) {
+        console.error('Error flipping to page:', pageNumber, error);
+      }
     }
     setShowTOC(false);
   };
