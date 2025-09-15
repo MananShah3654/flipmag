@@ -16,7 +16,10 @@ import {
   Eye,
   Heart,
   MessageCircle,
-  Bookmark
+  Bookmark,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -37,11 +40,12 @@ const MagazineViewer = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
   const [magazine, setMagazine] = useState(null);
+  const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
     const foundMagazine = mockData.magazines.find(m => m.id === id) || mockData.magazines[0];
     setMagazine(foundMagazine);
-    setTotalPages(foundMagazine.pages);
+    setTotalPages(mockData.magazinePages.length);
   }, [id]);
 
   const nextPage = () => {
@@ -83,6 +87,18 @@ const MagazineViewer = () => {
       document.exitFullscreen();
       setIsFullscreen(false);
     }
+  };
+
+  const handleZoomIn = () => {
+    setZoom(prev => Math.min(prev + 0.2, 2));
+  };
+
+  const handleZoomOut = () => {
+    setZoom(prev => Math.max(prev - 0.2, 0.5));
+  };
+
+  const resetZoom = () => {
+    setZoom(1);
   };
 
   const onFlip = (e) => {
@@ -128,6 +144,39 @@ const MagazineViewer = () => {
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={handleZoomOut}
+                className="text-white hover:bg-white/10"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </Button>
+              
+              <span className="text-white text-sm font-medium min-w-[60px] text-center">
+                {Math.round(zoom * 100)}%
+              </span>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleZoomIn}
+                className="text-white hover:bg-white/10"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </Button>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={resetZoom}
+                className="text-white hover:bg-white/10"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+              
+              <div className="h-6 w-px bg-white/20"></div>
+              
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowTOC(!showTOC)}
                 className="text-white hover:bg-white/10"
               >
@@ -169,38 +218,43 @@ const MagazineViewer = () => {
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] p-6">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+          animate={{ scale: zoom, opacity: 1 }}
           transition={{ duration: 0.6 }}
           className="relative"
+          style={{ transform: `scale(${zoom})` }}
         >
           <HTMLFlipBook
             ref={flipBookRef}
-            width={400}
-            height={600}
+            width={500}
+            height={700}
             size="stretch"
-            minWidth={315}
-            maxWidth={1000}
-            minHeight={400}
-            maxHeight={1200}
-            maxShadowOpacity={0.5}
+            minWidth={400}
+            maxWidth={1200}
+            minHeight={500}
+            maxHeight={1000}
+            maxShadowOpacity={0.8}
             showCover={true}
             mobileScrollSupport={false}
             onFlip={onFlip}
             className="magazine-book"
             startPage={0}
             drawShadow={true}
-            flippingTime={1000}
+            flippingTime={800}
             usePortrait={true}
             startZIndex={0}
-            autoSize={true}
+            autoSize={false}
             clickEventForward={true}
+            useMouseEvents={true}
+            swipeDistance={50}
+            showPageCorners={true}
+            disableFlipByClick={false}
           >
             {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
               <div key={index} className="page">
                 <MagazinePage 
                   pageData={page} 
                   pageNumber={index}
-                  isActive={currentPage === index}
+                  isActive={Math.abs(currentPage - index) <= 1}
                 />
               </div>
             ))}
@@ -215,7 +269,7 @@ const MagazineViewer = () => {
         className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50"
       >
         <Card className="bg-black/20 backdrop-blur-sm border-white/10 p-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             <Button
               variant="ghost"
               size="sm"
@@ -223,25 +277,41 @@ const MagazineViewer = () => {
               disabled={currentPage === 0}
               className="text-white hover:bg-white/10 disabled:opacity-50"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-5 h-5" />
             </Button>
             
-            <span className="text-white text-sm font-medium min-w-[80px] text-center">
-              {currentPage + 1} / {totalPages}
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="text-white text-sm font-medium">
+                Page {Math.floor(currentPage / 2) + 1} of {Math.ceil(totalPages / 2)}
+              </span>
+              <div className="h-4 w-px bg-white/20"></div>
+              <span className="text-white text-xs opacity-75">
+                {currentPage + 1}-{Math.min(currentPage + 2, totalPages)} / {totalPages}
+              </span>
+            </div>
             
             <Button
               variant="ghost"
               size="sm"
               onClick={nextPage}
-              disabled={currentPage >= totalPages - 1}
+              disabled={currentPage >= totalPages - 2}
               className="text-white hover:bg-white/10 disabled:opacity-50"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-5 h-5" />
             </Button>
           </div>
         </Card>
       </motion.div>
+
+      {/* Reading Progress */}
+      <div className="fixed top-0 left-0 right-0 h-1 bg-black/20 z-40">
+        <motion.div
+          className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+          initial={{ width: 0 }}
+          animate={{ width: `${((currentPage + 1) / totalPages) * 100}%` }}
+          transition={{ duration: 0.3 }}
+        />
+      </div>
 
       {/* Table of Contents */}
       <AnimatePresence>
@@ -264,16 +334,6 @@ const MagazineViewer = () => {
           />
         )}
       </AnimatePresence>
-
-      {/* Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 h-1 bg-black/20 z-40">
-        <motion.div
-          className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-          initial={{ width: 0 }}
-          animate={{ width: `${((currentPage + 1) / totalPages) * 100}%` }}
-          transition={{ duration: 0.3 }}
-        />
-      </div>
     </div>
   );
 };
