@@ -226,8 +226,10 @@ const MagazineViewer = () => {
         </div>
       </motion.div>
 
-      {/* Magazine Container with Real Page Curl Effect */}
-      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] p-6">
+      {/* Magazine Container with Perfect Fullscreen Support */}
+      <div className={`relative z-10 flex items-center justify-center ${
+        isFullscreen ? 'h-screen w-screen fixed inset-0 bg-black' : 'min-h-[calc(100vh-80px)] p-6'
+      }`}>
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: zoom, opacity: 1 }}
@@ -237,20 +239,20 @@ const MagazineViewer = () => {
         >
           <HTMLFlipBook
             ref={flipBookRef}
-            width={isFullscreen ? 700 : 600}
-            height={isFullscreen ? 900 : 800}
+            width={isFullscreen ? 800 : 600}
+            height={isFullscreen ? 1000 : 800}
             size="fixed"
             minWidth={400}
-            maxWidth={1000}
+            maxWidth={1200}
             minHeight={500}
-            maxHeight={1200}
+            maxHeight={1400}
             drawShadow={true}
             maxShadowOpacity={0.3}
             shadowOpacity={0.2}
             showCover={true}
             mobileScrollSupport={false}
             onFlip={onFlip}
-            className="magazine-flipbook-clean"
+            className={`magazine-flipbook-clean ${isFullscreen ? 'fullscreen-magazine' : ''}`}
             startPage={0}
             flippingTime={1000}
             usePortrait={false}
@@ -262,7 +264,7 @@ const MagazineViewer = () => {
             showPageCorners={false}
             disableFlipByClick={false}
             style={{
-              boxShadow: 'none'
+              boxShadow: isFullscreen ? '0 20px 80px rgba(0,0,0,0.6)' : 'none'
             }}
           >
             {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
