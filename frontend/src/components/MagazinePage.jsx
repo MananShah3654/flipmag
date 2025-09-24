@@ -122,45 +122,9 @@ const MagazinePage = ({ pageData, pageNumber, isActive }) => {
       </div>
     );
   }
-            src={pageData.backgroundImage} 
-            alt="Cover" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent">
-            <div className="absolute bottom-0 left-0 right-0 p-12 text-white">
-              <motion.h1 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}
-                transition={{ delay: 0.5 }}
-                className="text-6xl font-bold mb-4 leading-tight"
-              >
-                {pageData.title}
-              </motion.h1>
-              <motion.p 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-                transition={{ delay: 0.7 }}
-                className="text-2xl opacity-90 mb-6"
-              >
-                {pageData.subtitle}
-              </motion.p>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-                transition={{ delay: 0.9 }}
-                className="text-lg opacity-75"
-              >
-                {pageData.issue} • {pageData.date}
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // Table of Contents
-  if (pageData.type === 'toc') {
+  if (pageContent.type === 'toc') {
     return (
       <div className="w-full h-full bg-white p-12 shadow-2xl">
         <motion.div
@@ -168,11 +132,11 @@ const MagazinePage = ({ pageData, pageNumber, isActive }) => {
           animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
           transition={{ delay: 0.3 }}
         >
-          <h1 className="text-5xl font-bold text-gray-900 mb-4">{pageData.title}</h1>
-          <p className="text-xl text-gray-600 mb-12">{pageData.subtitle}</p>
+          <h1 className="text-5xl font-bold text-gray-900 mb-4">{pageContent.title}</h1>
+          <p className="text-xl text-gray-600 mb-12">{pageContent.subtitle}</p>
           
           <div className="space-y-6">
-            {pageData.sections?.map((section, index) => (
+            {pageContent.sections?.map((section, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, x: -20 }}
@@ -193,6 +157,31 @@ const MagazinePage = ({ pageData, pageNumber, isActive }) => {
               </motion.div>
             ))}
           </div>
+
+          {/* Render custom elements from editor */}
+          {pageContent.elements && pageContent.elements.map((element) => (
+            <div
+              key={element.id}
+              className="absolute"
+              style={{
+                left: `${element.x}px`,
+                top: `${element.y}px`,
+                width: `${element.width}px`,
+                height: `${element.height}px`,
+                ...element.style
+              }}
+            >
+              {element.type === 'text' || element.type === 'heading' ? (
+                <div style={element.style}>{element.content}</div>
+              ) : element.type === 'image' ? (
+                <img src={element.content} alt="" className="w-full h-full object-cover rounded" />
+              ) : element.type === 'video' ? (
+                <video src={element.content} className="w-full h-full object-cover rounded" controls />
+              ) : element.type === 'button' ? (
+                <button style={element.style} className="w-full h-full rounded">{element.content}</button>
+              ) : null}
+            </div>
+          ))}
         </motion.div>
       </div>
     );
