@@ -306,7 +306,7 @@ const MagazineViewer = () => {
               boxShadow: isFullscreen ? '0 20px 80px rgba(0,0,0,0.6)' : 'none'
             }}
           >
-            {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
+            {magazinePages && magazinePages.map((page, index) => (
               <div key={index} className="magazine-page-wrapper">
                 <MagazinePage 
                   pageData={page} 
