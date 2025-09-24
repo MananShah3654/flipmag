@@ -49,44 +49,38 @@ const MagazineViewer = () => {
   }, [id]);
 
   const nextPage = () => {
-    if (currentPage < totalPages - 2) {
-      // Add curl animation
-      const rightPage = document.querySelector('.magazine-spread .w-1\\/2:last-child');
-      if (rightPage) {
-        rightPage.classList.add('page-curl-right');
-        setTimeout(() => {
-          setCurrentPage(currentPage + 2);
-          rightPage.classList.remove('page-curl-right');
-        }, 750);
-      } else {
-        setCurrentPage(currentPage + 2);
+    if (flipBookRef.current) {
+      try {
+        flipBookRef.current.pageFlip().flipNext();
+      } catch (error) {
+        console.error('Error flipping to next page:', error);
       }
     }
   };
 
   const prevPage = () => {
-    if (currentPage > 1) {
-      // Add curl animation
-      const leftPage = document.querySelector('.magazine-spread .w-1\\/2:first-child');
-      if (leftPage) {
-        leftPage.classList.add('page-curl-left');
-        setTimeout(() => {
-          setCurrentPage(currentPage - 2);
-          leftPage.classList.remove('page-curl-left');
-        }, 750);
-      } else {
-        setCurrentPage(currentPage - 2);
+    if (flipBookRef.current) {
+      try {
+        flipBookRef.current.pageFlip().flipPrev();
+      } catch (error) {
+        console.error('Error flipping to previous page:', error);
       }
-    } else {
-      setCurrentPage(0);
     }
   };
 
   const goToPage = (pageNumber) => {
-    // Ensure we land on even page numbers for proper spreads
-    const targetPage = pageNumber % 2 === 0 ? pageNumber : pageNumber - 1;
-    setCurrentPage(Math.max(0, Math.min(targetPage, totalPages - 2)));
+    if (flipBookRef.current) {
+      try {
+        flipBookRef.current.pageFlip().flip(pageNumber);
+      } catch (error) {
+        console.error('Error flipping to page:', pageNumber, error);
+      }
+    }
     setShowTOC(false);
+  };
+
+  const onFlip = (e) => {
+    setCurrentPage(e.data);
   };
 
   const toggleFullscreen = () => {
