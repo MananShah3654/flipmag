@@ -225,12 +225,12 @@ const MagazineViewer = () => {
         >
           <HTMLFlipBook
             ref={flipBookRef}
-            width={500}
-            height={700}
+            width={400}
+            height={600}
             size="stretch"
-            minWidth={400}
-            maxWidth={1200}
-            minHeight={500}
+            minWidth={300}
+            maxWidth={800}
+            minHeight={400}
             maxHeight={1000}
             maxShadowOpacity={0.8}
             showCover={true}
@@ -239,10 +239,10 @@ const MagazineViewer = () => {
             className="magazine-book"
             startPage={0}
             drawShadow={true}
-            flippingTime={800}
-            usePortrait={true}
+            flippingTime={1000}
+            usePortrait={false}
             startZIndex={0}
-            autoSize={false}
+            autoSize={true}
             clickEventForward={true}
             useMouseEvents={true}
             swipeDistance={50}
