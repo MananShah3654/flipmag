@@ -34,6 +34,25 @@ const MagazinePage = ({ pageData, pageNumber, isActive }) => {
     }
   };
 
+  // Handle both editor and mock data formats
+  const getPageContent = () => {
+    // Editor format: pageData has content object and elements array
+    if (pageData.content || pageData.elements) {
+      return {
+        ...pageData,
+        title: pageData.content?.title || pageData.title || `Page ${pageNumber + 1}`,
+        subtitle: pageData.content?.subtitle || pageData.subtitle || '',
+        issue: pageData.content?.issue || pageData.issue || '',
+        date: pageData.content?.date || pageData.date || '',
+        elements: pageData.elements || []
+      };
+    }
+    // Mock data format
+    return pageData;
+  };
+
+  const pageContent = getPageContent();
+
   if (!pageData) {
     return (
       <div className="w-full h-full bg-white flex items-center justify-center">
