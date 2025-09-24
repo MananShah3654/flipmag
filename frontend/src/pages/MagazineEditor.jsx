@@ -995,16 +995,20 @@ const MagazineEditor = () => {
                       onClick={() => setSelectedElement(element.id)}
                       onMouseDown={(e) => {
                         // Enable dragging
+                        e.preventDefault();
                         let isDragging = false;
-                        const startX = e.clientX - element.x;
-                        const startY = e.clientY - element.y;
-
-                        const handleMouseMove = (e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const startX = e.clientX - rect.left;
+                        const startY = e.clientY - rect.top;
+                        
+                        const handleMouseMove = (moveEvent) => {
                           if (!isDragging) {
                             isDragging = true;
                           }
-                          const newX = Math.max(0, e.clientX - startX);
-                          const newY = Math.max(0, e.clientY - startY);
+                          
+                          const parentRect = moveEvent.currentTarget.parentElement.getBoundingClientRect();
+                          const newX = Math.max(0, Math.min(moveEvent.clientX - parentRect.left - startX, parentRect.width - element.width));
+                          const newY = Math.max(0, Math.min(moveEvent.clientY - parentRect.top - startY, parentRect.height - element.height));
                           
                           updateElement(element.id, { x: newX, y: newY });
                         };
@@ -1012,10 +1016,12 @@ const MagazineEditor = () => {
                         const handleMouseUp = () => {
                           document.removeEventListener('mousemove', handleMouseMove);
                           document.removeEventListener('mouseup', handleMouseUp);
+                          document.body.style.cursor = 'default';
                         };
 
                         document.addEventListener('mousemove', handleMouseMove);
                         document.addEventListener('mouseup', handleMouseUp);
+                        document.body.style.cursor = 'grabbing';
                       }}
                     >
                       {/* Resize handles when selected */}
