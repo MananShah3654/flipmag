@@ -265,7 +265,7 @@ const MagazineViewer = () => {
               variant="ghost"
               size="sm"
               onClick={prevPage}
-              disabled={currentPage === 0}
+              disabled={currentPage <= 0}
               className="text-white hover:bg-white/10 disabled:opacity-50"
             >
               <ChevronLeft className="w-5 h-5" />
