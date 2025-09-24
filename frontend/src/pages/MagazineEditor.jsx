@@ -275,13 +275,59 @@ const MagazineEditor = () => {
     }
   };
 
-  const deleteElement = (elementId) => {
+  const updatePageContent = (pageIndex, contentUpdate) => {
     const updatedPages = [...pages];
-    updatedPages[selectedPage].elements = updatedPages[selectedPage].elements.filter(el => el.id !== elementId);
+    updatedPages[pageIndex].content = {
+      ...updatedPages[pageIndex].content,
+      ...contentUpdate
+    };
     setPages(updatedPages);
-    setSelectedElement(null);
-    toast.success('Element deleted!');
+    toast.success('Page content updated!');
   };
+
+  const updatePageBackground = (pageIndex, backgroundImage) => {
+    const updatedPages = [...pages];
+    updatedPages[pageIndex].backgroundImage = backgroundImage;
+    setPages(updatedPages);
+    toast.success('Background updated!');
+  };
+
+  const saveAsCustomTemplate = () => {
+    const templateName = prompt('Enter template name:');
+    if (!templateName) return;
+
+    const customTemplate = {
+      id: `custom-${Date.now()}`,
+      name: templateName,
+      category: 'custom',
+      thumbnail: pages[0]?.backgroundImage || 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=300&q=80',
+      pages: pages.map(page => ({
+        type: page.type,
+        title: page.title,
+        backgroundImage: page.backgroundImage,
+        content: page.content
+      })),
+      isCustom: true,
+      createdAt: new Date().toISOString()
+    };
+
+    const updatedCustomTemplates = [...customTemplates, customTemplate];
+    setCustomTemplates(updatedCustomTemplates);
+    localStorage.setItem('flipmag-custom-templates', JSON.stringify(updatedCustomTemplates));
+    toast.success(`Custom template "${templateName}" saved!`);
+  };
+
+  const loadCustomTemplates = () => {
+    const saved = localStorage.getItem('flipmag-custom-templates');
+    if (saved) {
+      setCustomTemplates(JSON.parse(saved));
+    }
+  };
+
+  // Load custom templates on component mount
+  React.useEffect(() => {
+    loadCustomTemplates();
+  }, []);
 
   const getDefaultContent = (pageType) => {
     switch (pageType) {
