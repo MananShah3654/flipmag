@@ -89,10 +89,6 @@ const MagazineViewer = () => {
     setZoom(1);
   };
 
-  const onFlip = (e) => {
-    setCurrentPage(e.data);
-  };
-
   if (!magazine) {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   }
