@@ -223,42 +223,49 @@ const MagazineViewer = () => {
           className="relative"
           style={{ transform: `scale(${zoom})` }}
         >
-          <HTMLFlipBook
-            ref={flipBookRef}
-            width={400}
-            height={600}
-            size="stretch"
-            minWidth={300}
-            maxWidth={800}
-            minHeight={400}
-            maxHeight={1000}
-            maxShadowOpacity={0.8}
-            showCover={true}
-            mobileScrollSupport={false}
-            onFlip={onFlip}
-            className="magazine-book"
-            startPage={0}
-            drawShadow={true}
-            flippingTime={1000}
-            usePortrait={false}
-            startZIndex={0}
-            autoSize={true}
-            clickEventForward={true}
-            useMouseEvents={true}
-            swipeDistance={50}
-            showPageCorners={true}
-            disableFlipByClick={false}
-          >
-            {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
-              <div key={index} className="page">
+          {/* Two-Page Spread Container */}
+          <div className="flex bg-white rounded-lg shadow-2xl overflow-hidden" style={{ width: '1200px', height: '800px' }}>
+            {/* Left Page */}
+            <div className="w-1/2 h-full relative border-r border-gray-200">
+              {currentPage > 0 && (
                 <MagazinePage 
-                  pageData={page} 
-                  pageNumber={index}
-                  isActive={Math.abs(currentPage - index) <= 1}
+                  pageData={mockData.magazinePages[currentPage - 1]} 
+                  pageNumber={currentPage - 1}
+                  isActive={true}
                 />
-              </div>
-            ))}
-          </HTMLFlipBook>
+              )}
+              {currentPage === 0 && (
+                <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+                  <span className="text-gray-400 text-lg">Front Cover</span>
+                </div>
+              )}
+            </div>
+            
+            {/* Right Page */}
+            <div className="w-1/2 h-full relative">
+              {currentPage < mockData.magazinePages.length && (
+                <MagazinePage 
+                  pageData={mockData.magazinePages[currentPage]} 
+                  pageNumber={currentPage}
+                  isActive={true}
+                />
+              )}
+              {currentPage >= mockData.magazinePages.length && (
+                <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+                  <span className="text-gray-400 text-lg">Back Cover</span>
+                </div>
+              )}
+            </div>
+          </div>
+          
+          {/* Page Turn Animations */}
+          <div className="absolute inset-0 pointer-events-none">
+            {/* Left page turn shadow */}
+            <div className="absolute left-0 top-0 w-1/2 h-full bg-gradient-to-r from-transparent to-black/10 opacity-0 transition-opacity duration-300"></div>
+            
+            {/* Right page turn shadow */}
+            <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-transparent to-black/10 opacity-0 transition-opacity duration-300"></div>
+          </div>
         </motion.div>
       </div>
 
