@@ -473,7 +473,17 @@ const MagazineEditor = () => {
             
             <TabsContent value="templates" className="p-4">
               <div>
-                <h3 className="font-semibold text-gray-900 mb-4">Choose Template</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-gray-900">Choose Template</h3>
+                  <Button 
+                    onClick={saveAsCustomTemplate} 
+                    size="sm" 
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    <Save className="w-3 h-3 mr-1" />
+                    Save Current
+                  </Button>
+                </div>
                 
                 {/* Category Filter */}
                 <div className="mb-4">
@@ -489,28 +499,78 @@ const MagazineEditor = () => {
                     <option value="real-estate">Real Estate</option>
                     <option value="travel">Travel</option>
                     <option value="brochure">Business Brochure</option>
+                    <option value="custom">My Templates</option>
                   </select>
                 </div>
 
-                <div className="space-y-3">
-                  {magazineTemplates.map((template) => (
-                    <div
-                      key={template.id}
-                      className={`border rounded-lg p-3 cursor-pointer transition-all hover:border-purple-300 ${
-                        selectedTemplate?.id === template.id ? 'border-purple-500 bg-purple-50' : 'border-gray-200'
-                      }`}
-                      onClick={() => applyTemplate(template)}
-                    >
-                      <img
-                        src={template.thumbnail}
-                        alt={template.name}
-                        className="w-full h-24 object-cover rounded mb-2"
-                      />
-                      <h4 className="font-medium text-sm text-gray-900">{template.name}</h4>
-                      <p className="text-xs text-gray-500 capitalize">{template.category}</p>
-                      <p className="text-xs text-gray-400">{template.pages.length} pages</p>
+                {/* Custom Templates Section */}
+                {customTemplates.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="font-medium text-gray-800 mb-3 flex items-center">
+                      <Layers className="w-4 h-4 mr-2" />
+                      My Custom Templates
+                    </h4>
+                    <div className="space-y-3">
+                      {customTemplates.map((template) => (
+                        <div
+                          key={template.id}
+                          className={`border rounded-lg p-3 cursor-pointer transition-all hover:border-purple-300 ${
+                            selectedTemplate?.id === template.id ? 'border-purple-500 bg-purple-50' : 'border-gray-200'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1" onClick={() => applyTemplate(template)}>
+                              <img
+                                src={template.thumbnail}
+                                alt={template.name}
+                                className="w-full h-24 object-cover rounded mb-2"
+                              />
+                              <h4 className="font-medium text-sm text-gray-900">{template.name}</h4>
+                              <p className="text-xs text-gray-500">Custom Template</p>
+                              <p className="text-xs text-gray-400">{template.pages.length} pages</p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteCustomTemplate(template.id);
+                              }}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 ml-2"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                    <div className="border-t border-gray-200 my-4"></div>
+                  </div>
+                )}
+
+                {/* Default Templates */}
+                <div>
+                  <h4 className="font-medium text-gray-800 mb-3">Built-in Templates</h4>
+                  <div className="space-y-3">
+                    {magazineTemplates.map((template) => (
+                      <div
+                        key={template.id}
+                        className={`border rounded-lg p-3 cursor-pointer transition-all hover:border-purple-300 ${
+                          selectedTemplate?.id === template.id ? 'border-purple-500 bg-purple-50' : 'border-gray-200'
+                        }`}
+                        onClick={() => applyTemplate(template)}
+                      >
+                        <img
+                          src={template.thumbnail}
+                          alt={template.name}
+                          className="w-full h-24 object-cover rounded mb-2"
+                        />
+                        <h4 className="font-medium text-sm text-gray-900">{template.name}</h4>
+                        <p className="text-xs text-gray-500 capitalize">{template.category}</p>
+                        <p className="text-xs text-gray-400">{template.pages.length} pages</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </TabsContent>
