@@ -227,30 +227,30 @@ const MagazineViewer = () => {
             ref={flipBookRef}
             width={isFullscreen ? 700 : 600}
             height={isFullscreen ? 900 : 800}
-            size="stretch"
+            size="fixed"
             minWidth={400}
             maxWidth={1000}
             minHeight={500}
             maxHeight={1200}
-            maxShadowOpacity={1}
+            drawShadow={true}
+            maxShadowOpacity={0.3}
+            shadowOpacity={0.2}
             showCover={true}
             mobileScrollSupport={false}
             onFlip={onFlip}
-            className="magazine-flipbook"
+            className="magazine-flipbook-clean"
             startPage={0}
-            drawShadow={true}
-            flippingTime={1200}
+            flippingTime={1000}
             usePortrait={false}
             startZIndex={0}
             autoSize={false}
             clickEventForward={true}
             useMouseEvents={true}
             swipeDistance={50}
-            showPageCorners={true}
+            showPageCorners={false}
             disableFlipByClick={false}
             style={{
-              boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-              borderRadius: '8px'
+              boxShadow: 'none'
             }}
           >
             {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
