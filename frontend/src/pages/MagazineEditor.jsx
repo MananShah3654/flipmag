@@ -275,6 +275,14 @@ const MagazineEditor = () => {
     }
   };
 
+  const deleteElement = (elementId) => {
+    const updatedPages = [...pages];
+    updatedPages[selectedPage].elements = updatedPages[selectedPage].elements.filter(el => el.id !== elementId);
+    setPages(updatedPages);
+    setSelectedElement(null);
+    toast.success('Element deleted!');
+  };
+
   const updatePageContent = (pageIndex, contentUpdate) => {
     const updatedPages = [...pages];
     updatedPages[pageIndex].content = {
@@ -322,6 +330,13 @@ const MagazineEditor = () => {
     if (saved) {
       setCustomTemplates(JSON.parse(saved));
     }
+  };
+
+  const deleteCustomTemplate = (templateId) => {
+    const updatedCustomTemplates = customTemplates.filter(t => t.id !== templateId);
+    setCustomTemplates(updatedCustomTemplates);
+    localStorage.setItem('flipmag-custom-templates', JSON.stringify(updatedCustomTemplates));
+    toast.success('Custom template deleted!');
   };
 
   // Load custom templates on component mount
