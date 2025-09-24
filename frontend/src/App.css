@@ -7,13 +7,39 @@
 
 .magazine-book .stf__parent {
   perspective: 2000px;
+  transform-style: preserve-3d;
 }
 
 .magazine-book .stf__item {
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
 }
 
-/* Custom animations */
+.magazine-book .stf__wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Two-page spread layout */
+.magazine-book .stf__wrapper.--landscape {
+  padding-bottom: 70.7% !important; /* Aspect ratio for landscape two-page spread */
+}
+
+.magazine-book .stf__wrapper.--portrait {
+  padding-bottom: 141.4% !important; /* Aspect ratio for portrait single page */
+}
+
+/* Page styling for two-page spread */
+.magazine-book .stf__item {
+  width: 50% !important; /* Each page takes half the width */
+  height: 100% !important;
+}
+
+.magazine-book .stf__item:first-child {
+  border-right: 1px solid rgba(0,0,0,0.1); /* Spine line between pages */
+}
+
+/* Custom page flip animations */
 @keyframes flipPageLeft {
   0% { transform: rotateY(0deg); }
   100% { transform: rotateY(-180deg); }
