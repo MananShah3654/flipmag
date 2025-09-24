@@ -597,140 +597,280 @@ const MagazineEditor = () => {
             </TabsContent>
             
             <TabsContent value="properties" className="p-4">
-              {selectedElement ? (
+              <div className="space-y-4">
+                {/* Page Content Editing */}
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-3">Element Properties</h3>
+                  <h3 className="font-semibold text-gray-900 mb-3">Page Content</h3>
                   <Card className="p-4">
                     <div className="space-y-4">
-                      {(() => {
-                        const element = pages[selectedPage]?.elements?.find(el => el.id === selectedElement);
-                        if (!element) return null;
-                        
-                        return (
-                          <>
-                            <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
-                              {element.type === 'text' || element.type === 'heading' ? (
-                                <textarea
-                                  value={element.content}
-                                  onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                                  rows="3"
-                                />
-                              ) : element.type === 'image' ? (
-                                <div>
-                                  <input
-                                    type="url"
-                                    value={element.content}
-                                    onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md mb-2"
-                                    placeholder="Image URL"
-                                  />
-                                  <Button 
-                                    onClick={() => handleImageUpload(selectedElement)}
-                                    className="w-full bg-blue-500 hover:bg-blue-600"
-                                  >
-                                    <Upload className="w-4 h-4 mr-2" />
-                                    Upload Image
-                                  </Button>
-                                </div>
-                              ) : (
+                      {/* Page Title */}
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
+                        <input
+                          type="text"
+                          value={pages[selectedPage]?.title || ''}
+                          onChange={(e) => {
+                            const updatedPages = [...pages];
+                            updatedPages[selectedPage].title = e.target.value;
+                            setPages(updatedPages);
+                          }}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                        />
+                      </div>
+
+                      {/* Background Image */}
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Background Image URL</label>
+                        <div className="flex gap-2">
+                          <input
+                            type="url"
+                            value={pages[selectedPage]?.backgroundImage || ''}
+                            onChange={(e) => updatePageBackground(selectedPage, e.target.value)}
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
+                            placeholder="Enter image URL"
+                          />
+                          <Button
+                            onClick={() => {
+                              const input = document.createElement('input');
+                              input.type = 'file';
+                              input.accept = 'image/*';
+                              input.onchange = (e) => {
+                                const file = e.target.files[0];
+                                if (file) {
+                                  const reader = new FileReader();
+                                  reader.onload = (event) => {
+                                    updatePageBackground(selectedPage, event.target.result);
+                                  };
+                                  reader.readAsDataURL(file);
+                                }
+                              };
+                              input.click();
+                            }}
+                            size="sm"
+                            className="bg-blue-500 hover:bg-blue-600"
+                          >
+                            <Upload className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Template-specific Content Editing */}
+                      {pages[selectedPage]?.type === 'cover' && (
+                        <>
+                          <div className="border-t border-gray-200 pt-4">
+                            <h4 className="font-medium text-gray-800 mb-3">Cover Page Content</h4>
+                            <div className="space-y-3">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Magazine Title</label>
                                 <input
                                   type="text"
-                                  value={element.content}
-                                  onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                                />
-                              )}
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Width</label>
-                                <input
-                                  type="number"
-                                  value={element.width}
-                                  onChange={(e) => updateElement(selectedElement, { width: parseInt(e.target.value) })}
+                                  value={pages[selectedPage]?.content?.title || ''}
+                                  onChange={(e) => updatePageContent(selectedPage, { title: e.target.value })}
                                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                                 />
                               </div>
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
                                 <input
-                                  type="number"
-                                  value={element.height}
-                                  onChange={(e) => updateElement(selectedElement, { height: parseInt(e.target.value) })}
+                                  type="text"
+                                  value={pages[selectedPage]?.content?.subtitle || ''}
+                                  onChange={(e) => updatePageContent(selectedPage, { subtitle: e.target.value })}
                                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                                 />
                               </div>
-                            </div>
-                            
-                            {(element.type === 'text' || element.type === 'heading') && (
-                              <>
+                              <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="block text-sm font-medium text-gray-700 mb-1">Font Size</label>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Issue</label>
                                   <input
-                                    type="number"
-                                    value={parseInt(element.style.fontSize)}
-                                    onChange={(e) => updateElement(selectedElement, { 
-                                      style: { ...element.style, fontSize: `${e.target.value}px` }
-                                    })}
+                                    type="text"
+                                    value={pages[selectedPage]?.content?.issue || ''}
+                                    onChange={(e) => updatePageContent(selectedPage, { issue: e.target.value })}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
                                   <input
-                                    type="color"
-                                    value={element.style.color}
-                                    onChange={(e) => updateElement(selectedElement, { 
-                                      style: { ...element.style, color: e.target.value }
-                                    })}
-                                    className="w-full h-10 border border-gray-300 rounded-md"
+                                    type="text"
+                                    value={pages[selectedPage]?.content?.date || ''}
+                                    onChange={(e) => updatePageContent(selectedPage, { date: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
                                   />
                                 </div>
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant={element.style.fontWeight === 'bold' ? 'default' : 'outline'}
-                                    size="sm"
-                                    onClick={() => updateElement(selectedElement, { 
-                                      style: { ...element.style, fontWeight: element.style.fontWeight === 'bold' ? 'normal' : 'bold' }
-                                    })}
-                                  >
-                                    <Bold className="w-4 h-4" />
-                                  </Button>
-                                  <Button
-                                    variant={element.style.fontStyle === 'italic' ? 'default' : 'outline'}
-                                    size="sm"
-                                    onClick={() => updateElement(selectedElement, { 
-                                      style: { ...element.style, fontStyle: element.style.fontStyle === 'italic' ? 'normal' : 'italic' }
-                                    })}
-                                  >
-                                    <Italic className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </>
-                            )}
-                            
-                            <Button
-                              onClick={() => deleteElement(selectedElement)}
-                              className="w-full bg-red-500 hover:bg-red-600 text-white"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete Element
-                            </Button>
-                          </>
-                        );
-                      })()}
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Other template types */}
+                      {pages[selectedPage]?.type !== 'cover' && pages[selectedPage]?.content && (
+                        <div className="border-t border-gray-200 pt-4">
+                          <h4 className="font-medium text-gray-800 mb-3">Page Content</h4>
+                          {Object.entries(pages[selectedPage].content).map(([key, value]) => (
+                            <div key={key} className="mb-3">
+                              <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">
+                                {key.replace(/([A-Z])/g, ' $1').trim()}
+                              </label>
+                              {key === 'content' || key === 'description' ? (
+                                <textarea
+                                  value={value || ''}
+                                  onChange={(e) => updatePageContent(selectedPage, { [key]: e.target.value })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  rows="3"
+                                />
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={value || ''}
+                                  onChange={(e) => updatePageContent(selectedPage, { [key]: e.target.value })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </Card>
                 </div>
-              ) : (
-                <div className="text-center text-gray-500 py-8">
-                  <Edit3 className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                  <p>Select an element to edit its properties</p>
-                </div>
-              )}
+
+                {/* Element Properties */}
+                {selectedElement ? (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 mb-3">Element Properties</h3>
+                    <Card className="p-4">
+                      <div className="space-y-4">
+                        {(() => {
+                          const element = pages[selectedPage]?.elements?.find(el => el.id === selectedElement);
+                          if (!element) return null;
+                          
+                          return (
+                            <>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                                {element.type === 'text' || element.type === 'heading' ? (
+                                  <textarea
+                                    value={element.content}
+                                    onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                    rows="3"
+                                  />
+                                ) : element.type === 'image' ? (
+                                  <div>
+                                    <input
+                                      type="url"
+                                      value={element.content}
+                                      onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-md mb-2"
+                                      placeholder="Image URL"
+                                    />
+                                    <Button 
+                                      onClick={() => handleImageUpload(selectedElement)}
+                                      className="w-full bg-blue-500 hover:bg-blue-600"
+                                    >
+                                      <Upload className="w-4 h-4 mr-2" />
+                                      Upload Image
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <input
+                                    type="text"
+                                    value={element.content}
+                                    onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  />
+                                )}
+                              </div>
+                              
+                              <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Width</label>
+                                  <input
+                                    type="number"
+                                    value={element.width}
+                                    onChange={(e) => updateElement(selectedElement, { width: parseInt(e.target.value) })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                                  <input
+                                    type="number"
+                                    value={element.height}
+                                    onChange={(e) => updateElement(selectedElement, { height: parseInt(e.target.value) })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  />
+                                </div>
+                              </div>
+                              
+                              {(element.type === 'text' || element.type === 'heading') && (
+                                <>
+                                  <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Font Size</label>
+                                    <input
+                                      type="number"
+                                      value={parseInt(element.style.fontSize)}
+                                      onChange={(e) => updateElement(selectedElement, { 
+                                        style: { ...element.style, fontSize: `${e.target.value}px` }
+                                      })}
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+                                    <input
+                                      type="color"
+                                      value={element.style.color}
+                                      onChange={(e) => updateElement(selectedElement, { 
+                                        style: { ...element.style, color: e.target.value }
+                                      })}
+                                      className="w-full h-10 border border-gray-300 rounded-md"
+                                    />
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <Button
+                                      variant={element.style.fontWeight === 'bold' ? 'default' : 'outline'}
+                                      size="sm"
+                                      onClick={() => updateElement(selectedElement, { 
+                                        style: { ...element.style, fontWeight: element.style.fontWeight === 'bold' ? 'normal' : 'bold' }
+                                      })}
+                                    >
+                                      <Bold className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                      variant={element.style.fontStyle === 'italic' ? 'default' : 'outline'}
+                                      size="sm"
+                                      onClick={() => updateElement(selectedElement, { 
+                                        style: { ...element.style, fontStyle: element.style.fontStyle === 'italic' ? 'normal' : 'italic' }
+                                      })}
+                                    >
+                                      <Italic className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </>
+                              )}
+                              
+                              <Button
+                                onClick={() => deleteElement(selectedElement)}
+                                className="w-full bg-red-500 hover:bg-red-600 text-white"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete Element
+                              </Button>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </Card>
+                  </div>
+                ) : (
+                  <div className="text-center text-gray-500 py-8">
+                    <Edit3 className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>Select an element to edit its properties</p>
+                  </div>
+                )}
+              </div>
             </TabsContent>
             
             <TabsContent value="settings" className="p-4">
