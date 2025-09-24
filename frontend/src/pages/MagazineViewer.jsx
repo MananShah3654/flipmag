@@ -93,6 +93,18 @@ const MagazineViewer = () => {
     }
   };
 
+  // Listen for fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
   const handleZoomIn = () => {
     setZoom(prev => Math.min(prev + 0.2, 2));
   };
