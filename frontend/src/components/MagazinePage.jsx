@@ -62,11 +62,66 @@ const MagazinePage = ({ pageData, pageNumber, isActive }) => {
   }
 
   // Cover Page
-  if (pageData.type === 'cover') {
+  if (pageContent.type === 'cover') {
     return (
       <div className="w-full h-full bg-white relative overflow-hidden shadow-2xl">
         <div className="relative w-full h-full">
           <img 
+            src={pageContent.backgroundImage || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80'} 
+            alt="Cover"
+            className="w-full h-full object-cover"
+          />
+          
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          
+          <div className="absolute bottom-0 left-0 right-0 p-12 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <h1 className="text-6xl font-bold mb-4 leading-tight">
+                {pageContent.title}
+              </h1>
+              <p className="text-2xl mb-6 opacity-90">
+                {pageContent.subtitle}
+              </p>
+              <div className="flex items-center text-lg opacity-75">
+                <span className="mr-4">{pageContent.issue}</span>
+                <span>•</span>
+                <span className="ml-4">{pageContent.date}</span>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Render custom elements from editor */}
+          {pageContent.elements && pageContent.elements.map((element) => (
+            <div
+              key={element.id}
+              className="absolute"
+              style={{
+                left: `${element.x}px`,
+                top: `${element.y}px`,
+                width: `${element.width}px`,
+                height: `${element.height}px`,
+                ...element.style
+              }}
+            >
+              {element.type === 'text' || element.type === 'heading' ? (
+                <div style={element.style}>{element.content}</div>
+              ) : element.type === 'image' ? (
+                <img src={element.content} alt="" className="w-full h-full object-cover rounded" />
+              ) : element.type === 'video' ? (
+                <video src={element.content} className="w-full h-full object-cover rounded" controls />
+              ) : element.type === 'button' ? (
+                <button style={element.style} className="w-full h-full rounded">{element.content}</button>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
             src={pageData.backgroundImage} 
             alt="Cover" 
             className="w-full h-full object-cover"
