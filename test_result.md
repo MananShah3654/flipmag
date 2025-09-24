@@ -159,9 +159,9 @@ frontend:
 
   - task: "Template Editability Enhancement"
     implemented: true
-    working: true
+    working: false
     file: "frontend/src/pages/MagazineEditor.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
@@ -171,6 +171,9 @@ frontend:
         - working: true
           agent: "testing"
           comment: "✅ All enhanced template editing features working perfectly: 1) Template Management - Save Current button, My Custom Templates section, delete custom templates ✅ 2) Enhanced Properties Panel - Page Content section with page title, background image URL, cover page fields (Magazine Title, Subtitle, Issue, Date) ✅ 3) Interactive Canvas Editing - Element selection with resize handles, dragging functionality, visual feedback ✅ 4) Template Content Editing - Multiple templates (Fashion, Real Estate, Travel, Brochure) apply correctly with immediate canvas updates ✅ 5) Content persistence - Changes reflect immediately in canvas, custom templates save to localStorage ✅"
+        - working: false
+          agent: "testing"
+          comment: "❌ CRITICAL ISSUES FOUND in Editor-to-Preview functionality: 1) Magazine Title field NOT persisting from editor to preview (shows default content instead of custom 'Test Fashion Magazine 2025') 2) Magazine Title field NOT persisting between tabs (reverts to 'July 2025') 3) Template system partially broken - cannot find Fashion Editorial, Property Showcase, Destination Guide templates 4) Save Current button and My Custom Templates section not accessible 5) WORKING: Subtitle, Issue, Date fields persist correctly to preview, Elements tab adds elements successfully with purple selection borders, Preview opens correctly at /magazine/preview route. ROOT CAUSE: Magazine Title field binding issue - other fields work correctly suggesting specific bug with title field data binding in updatePageContent function."
 
 metadata:
   created_by: "main_agent"
