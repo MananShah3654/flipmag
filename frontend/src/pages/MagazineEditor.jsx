@@ -935,14 +935,43 @@ const MagazineEditor = () => {
                 <div className="relative w-full h-full p-8">
                   {pages[selectedPage]?.type === 'cover' && (
                     <div className="flex flex-col justify-end h-full text-white">
-                      <h1 className="text-4xl font-bold mb-2">
-                        {pages[selectedPage].content.title}
-                      </h1>
-                      <p className="text-xl mb-4">
-                        {pages[selectedPage].content.subtitle}
-                      </p>
-                      <div className="text-sm opacity-75">
-                        {pages[selectedPage].content.issue} • {pages[selectedPage].content.date}
+                      <div 
+                        className="cursor-text hover:bg-black/10 rounded p-2 transition-colors"
+                        onClick={() => setIsEditingPageContent(true)}
+                      >
+                        <h1 className="text-4xl font-bold mb-2">
+                          {pages[selectedPage].content?.title || 'Magazine Title'}
+                        </h1>
+                        <p className="text-xl mb-4">
+                          {pages[selectedPage].content?.subtitle || 'Subtitle'}
+                        </p>
+                        <div className="text-sm opacity-75">
+                          {pages[selectedPage].content?.issue || 'Issue #1'} • {pages[selectedPage].content?.date || new Date().toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Non-cover pages with editable content */}
+                  {pages[selectedPage]?.type !== 'cover' && pages[selectedPage]?.content && (
+                    <div className="text-gray-800">
+                      <div 
+                        className="cursor-text hover:bg-gray-100/50 rounded p-2 transition-colors"
+                        onClick={() => setIsEditingPageContent(true)}
+                      >
+                        <h2 className="text-2xl font-bold mb-4">
+                          {pages[selectedPage].content?.title || 'Page Title'}
+                        </h2>
+                        {pages[selectedPage].content?.content && (
+                          <div className="text-base leading-relaxed mb-4">
+                            {pages[selectedPage].content.content}
+                          </div>
+                        )}
+                        {pages[selectedPage].content?.description && (
+                          <div className="text-sm text-gray-600">
+                            {pages[selectedPage].content.description}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -951,8 +980,10 @@ const MagazineEditor = () => {
                   {pages[selectedPage]?.elements?.map((element) => (
                     <div
                       key={element.id}
-                      className={`absolute cursor-pointer border-2 ${
-                        selectedElement === element.id ? 'border-purple-500' : 'border-transparent hover:border-purple-300'
+                      className={`absolute cursor-pointer border-2 transition-all ${
+                        selectedElement === element.id 
+                          ? 'border-purple-500 shadow-lg' 
+                          : 'border-transparent hover:border-purple-300'
                       }`}
                       style={{
                         left: `${element.x}px`,
@@ -962,18 +993,96 @@ const MagazineEditor = () => {
                         ...element.style
                       }}
                       onClick={() => setSelectedElement(element.id)}
+                      onMouseDown={(e) => {
+                        // Enable dragging
+                        let isDragging = false;
+                        const startX = e.clientX - element.x;
+                        const startY = e.clientY - element.y;
+
+                        const handleMouseMove = (e) => {
+                          if (!isDragging) {
+                            isDragging = true;
+                          }
+                          const newX = Math.max(0, e.clientX - startX);
+                          const newY = Math.max(0, e.clientY - startY);
+                          
+                          updateElement(element.id, { x: newX, y: newY });
+                        };
+
+                        const handleMouseUp = () => {
+                          document.removeEventListener('mousemove', handleMouseMove);
+                          document.removeEventListener('mouseup', handleMouseUp);
+                        };
+
+                        document.addEventListener('mousemove', handleMouseMove);
+                        document.addEventListener('mouseup', handleMouseUp);
+                      }}
                     >
+                      {/* Resize handles when selected */}
+                      {selectedElement === element.id && (
+                        <>
+                          <div className="absolute -top-1 -left-1 w-3 h-3 bg-purple-500 rounded-full cursor-nw-resize"></div>
+                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-purple-500 rounded-full cursor-ne-resize"></div>
+                          <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-purple-500 rounded-full cursor-sw-resize"></div>
+                          <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-purple-500 rounded-full cursor-se-resize"></div>
+                        </>
+                      )}
+                      
                       {element.type === 'text' || element.type === 'heading' ? (
-                        <div style={element.style}>{element.content}</div>
+                        <div 
+                          style={element.style}
+                          className="w-full h-full flex items-center"
+                          onDoubleClick={() => {
+                            // Enable inline editing
+                            const newContent = prompt('Edit text:', element.content);
+                            if (newContent !== null) {
+                              updateElement(element.id, { content: newContent });
+                            }
+                          }}
+                        >
+                          {element.content}
+                        </div>
                       ) : element.type === 'image' ? (
-                        <img src={element.content} alt="" className="w-full h-full object-cover rounded" />
+                        <img 
+                          src={element.content} 
+                          alt="" 
+                          className="w-full h-full object-cover rounded"
+                          onDoubleClick={() => {
+                            const newUrl = prompt('Edit image URL:', element.content);
+                            if (newUrl !== null) {
+                              updateElement(element.id, { content: newUrl });
+                            }
+                          }}
+                        />
                       ) : element.type === 'video' ? (
                         <video src={element.content} className="w-full h-full object-cover rounded" controls />
                       ) : element.type === 'button' ? (
-                        <button style={element.style} className="w-full h-full rounded">{element.content}</button>
+                        <button 
+                          style={element.style} 
+                          className="w-full h-full rounded"
+                          onDoubleClick={() => {
+                            const newText = prompt('Edit button text:', element.content);
+                            if (newText !== null) {
+                              updateElement(element.id, { content: newText });
+                            }
+                          }}
+                        >
+                          {element.content}
+                        </button>
                       ) : null}
                     </div>
                   ))}
+
+                  {/* Click to add indicator when no elements */}
+                  {(!pages[selectedPage]?.elements || pages[selectedPage].elements.length === 0) && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center text-gray-400 pointer-events-none">
+                        <Plus className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                        <p className="text-lg">Add elements from the sidebar</p>
+                        <p className="text-sm">or double-click existing content to edit</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             </div>
