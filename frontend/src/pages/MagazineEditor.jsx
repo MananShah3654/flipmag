@@ -22,16 +22,19 @@ import {
   Download,
   Upload,
   List,
-  ShoppingBag
+  ShoppingBag,
+  Edit3,
+  AlignLeft,
+  AlignCenter,
+  Bold,
+  Italic,
+  Underline
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import Header from '../components/Header';
-import TemplateSelector from '../components/TemplateSelector';
-import PageEditor from '../components/PageEditor';
 import toast from 'react-hot-toast';
-import mockData from '../data/mockData';
 
 const MagazineEditor = () => {
   const { id } = useParams();
@@ -40,11 +43,11 @@ const MagazineEditor = () => {
   const [selectedPage, setSelectedPage] = useState(0);
   const [selectedElement, setSelectedElement] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [editMode, setEditMode] = useState(false);
   const [magazineData, setMagazineData] = useState({
-    title: 'New Fashion Magazine',
-    subtitle: 'Create your stunning digital magazine',
-    category: 'fashion',
-    pages: []
+    title: 'New Magazine',
+    subtitle: 'Create your digital magazine',
+    category: 'fashion'
   });
   
   const [pages, setPages] = useState([
@@ -53,36 +56,162 @@ const MagazineEditor = () => {
       type: 'cover',
       title: 'Cover Page',
       elements: [],
-      backgroundImage: '',
-      content: {}
-    },
-    {
-      id: 2,
-      type: 'content',
-      title: 'Page 2',
-      elements: [],
-      backgroundImage: '',
-      content: {}
+      backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
+      content: {
+        title: 'YOUR MAGAZINE TITLE',
+        subtitle: 'Subtitle goes here',
+        issue: 'Issue #1',
+        date: 'March 2025'
+      }
     }
   ]);
 
+  // Comprehensive Templates for Different Industries
+  const magazineTemplates = [
+    // Fashion Templates
+    {
+      id: 'fashion-1',
+      name: 'Fashion Editorial',
+      category: 'fashion',
+      thumbnail: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Fashion Cover', backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80' },
+        { type: 'toc', title: 'Contents' },
+        { type: 'content', title: 'Fashion Feature', backgroundImage: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=800&q=80' },
+        { type: 'shopping', title: 'Style Guide' }
+      ]
+    },
+    {
+      id: 'fashion-2',
+      name: 'Luxury Fashion',
+      category: 'fashion',
+      thumbnail: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Luxury Cover', backgroundImage: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80' },
+        { type: 'content', title: 'Designer Spotlight' },
+        { type: 'gallery', title: 'Collection Gallery' }
+      ]
+    },
+    
+    // Real Estate Templates
+    {
+      id: 'realestate-1',
+      name: 'Property Showcase',
+      category: 'real-estate',
+      thumbnail: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Property Cover', backgroundImage: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80' },
+        { type: 'property-details', title: 'Property Details' },
+        { type: 'floor-plans', title: 'Floor Plans' },
+        { type: 'neighborhood', title: 'Neighborhood Guide' },
+        { type: 'contact', title: 'Contact Agent' }
+      ]
+    },
+    {
+      id: 'realestate-2',
+      name: 'Luxury Homes',
+      category: 'real-estate',
+      thumbnail: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Luxury Cover', backgroundImage: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80' },
+        { type: 'amenities', title: 'Premium Amenities' },
+        { type: 'gallery', title: 'Property Gallery' }
+      ]
+    },
+    {
+      id: 'realestate-3',
+      name: 'Commercial Properties',
+      category: 'real-estate',
+      thumbnail: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Commercial Cover', backgroundImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80' },
+        { type: 'investment', title: 'Investment Opportunity' },
+        { type: 'specifications', title: 'Technical Specs' }
+      ]
+    },
+    
+    // Travel Templates
+    {
+      id: 'travel-1',
+      name: 'Destination Guide',
+      category: 'travel',
+      thumbnail: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Travel Cover', backgroundImage: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=800&q=80' },
+        { type: 'itinerary', title: 'Travel Itinerary' },
+        { type: 'attractions', title: 'Must-See Attractions' },
+        { type: 'accommodation', title: 'Where to Stay' },
+        { type: 'food-guide', title: 'Food & Dining' }
+      ]
+    },
+    {
+      id: 'travel-2',
+      name: 'Adventure Travel',
+      category: 'travel',
+      thumbnail: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Adventure Cover', backgroundImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&q=80' },
+        { type: 'activities', title: 'Adventure Activities' },
+        { type: 'gear-guide', title: 'Essential Gear' }
+      ]
+    },
+    {
+      id: 'travel-3',
+      name: 'City Explorer',
+      category: 'travel',
+      thumbnail: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'City Cover', backgroundImage: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80' },
+        { type: 'neighborhoods', title: 'Neighborhoods' },
+        { type: 'culture', title: 'Local Culture' }
+      ]
+    },
+    
+    // Brochure Templates
+    {
+      id: 'brochure-1',
+      name: 'Business Brochure',
+      category: 'brochure',
+      thumbnail: 'https://images.unsplash.com/photo-1560472355-536de3962603?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Business Cover', backgroundImage: 'https://images.unsplash.com/photo-1560472355-536de3962603?auto=format&fit=crop&w=800&q=80' },
+        { type: 'services', title: 'Our Services' },
+        { type: 'team', title: 'Our Team' },
+        { type: 'testimonials', title: 'Client Testimonials' },
+        { type: 'contact', title: 'Contact Us' }
+      ]
+    },
+    {
+      id: 'brochure-2',
+      name: 'Product Catalog',
+      category: 'brochure',
+      thumbnail: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Product Cover', backgroundImage: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=800&q=80' },
+        { type: 'product-grid', title: 'Product Showcase' },
+        { type: 'features', title: 'Key Features' }
+      ]
+    },
+    {
+      id: 'brochure-3',
+      name: 'Event Program',
+      category: 'brochure',
+      thumbnail: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=300&q=80',
+      pages: [
+        { type: 'cover', title: 'Event Cover', backgroundImage: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80' },
+        { type: 'schedule', title: 'Event Schedule' },
+        { type: 'speakers', title: 'Featured Speakers' }
+      ]
+    }
+  ];
+
   const elementTypes = [
-    { type: 'text', icon: Type, label: 'Text', color: 'bg-blue-500' },
+    { type: 'text', icon: Type, label: 'Text Block', color: 'bg-blue-500' },
     { type: 'heading', icon: FileText, label: 'Heading', color: 'bg-indigo-500' },
     { type: 'image', icon: Image, label: 'Image', color: 'bg-green-500' },
     { type: 'video', icon: Video, label: 'Video', color: 'bg-red-500' },
-    { type: 'gallery', icon: Grid, label: 'Gallery', color: 'bg-purple-500' },
-    { type: 'layout', icon: Layout, label: 'Layout', color: 'bg-orange-500' }
-  ];
-
-  const pageTypes = [
-    { type: 'cover', label: 'Magazine Cover', icon: FileText },
-    { type: 'toc', label: 'Table of Contents', icon: List },
-    { type: 'content', label: 'Article Page', icon: FileText },
-    { type: 'spread-left', label: 'Left Spread', icon: Layers },
-    { type: 'spread-right', label: 'Right Spread', icon: Layers },
-    { type: 'shopping', label: 'Shopping Guide', icon: ShoppingBag },
-    { type: 'back-cover', label: 'Back Cover', icon: FileText }
+    { type: 'button', icon: Plus, label: 'Button', color: 'bg-purple-500' },
+    { type: 'gallery', icon: Grid, label: 'Image Gallery', color: 'bg-orange-500' }
   ];
 
   const addPage = (pageType = 'content') => {
@@ -112,102 +241,117 @@ const MagazineEditor = () => {
     }
   };
 
-  const duplicatePage = (pageIndex) => {
-    const pageToClone = pages[pageIndex];
-    const newPage = {
-      ...pageToClone,
-      id: pages.length + 1,
-      title: `${pageToClone.title} (Copy)`
-    };
-    const newPages = [...pages];
-    newPages.splice(pageIndex + 1, 0, newPage);
-    setPages(newPages);
-    toast.success('Page duplicated!');
-  };
-
   const addElement = (elementType) => {
     const newElement = {
       id: Date.now(),
       type: elementType,
       x: 50,
       y: 50,
-      width: 200,
-      height: 100,
+      width: elementType === 'text' ? 300 : 200,
+      height: elementType === 'text' ? 80 : 100,
       content: getDefaultElementContent(elementType),
       style: getDefaultElementStyle(elementType)
     };
 
     const updatedPages = [...pages];
+    updatedPages[selectedPage].elements = updatedPages[selectedPage].elements || [];
     updatedPages[selectedPage].elements.push(newElement);
     setPages(updatedPages);
     setSelectedElement(newElement.id);
     toast.success(`${elementType} element added!`);
   };
 
+  const updateElement = (elementId, updates) => {
+    const updatedPages = [...pages];
+    const elementIndex = updatedPages[selectedPage].elements.findIndex(el => el.id === elementId);
+    if (elementIndex !== -1) {
+      updatedPages[selectedPage].elements[elementIndex] = {
+        ...updatedPages[selectedPage].elements[elementIndex],
+        ...updates
+      };
+      setPages(updatedPages);
+    }
+  };
+
+  const deleteElement = (elementId) => {
+    const updatedPages = [...pages];
+    updatedPages[selectedPage].elements = updatedPages[selectedPage].elements.filter(el => el.id !== elementId);
+    setPages(updatedPages);
+    setSelectedElement(null);
+    toast.success('Element deleted!');
+  };
+
   const getDefaultContent = (pageType) => {
     switch (pageType) {
       case 'cover':
-        return {
-          title: 'Magazine Title',
-          subtitle: 'Issue Description',
-          issue: 'Issue #1',
-          date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-        };
-      case 'toc':
-        return {
-          title: 'Contents',
-          subtitle: 'This Issue',
-          sections: []
-        };
-      case 'shopping':
-        return {
-          title: 'Shopping Guide',
-          subtitle: 'Featured Products',
-          products: []
-        };
+        return { title: 'Magazine Title', subtitle: 'Your Subtitle', issue: 'Issue #1', date: 'March 2025' };
+      case 'property-details':
+        return { title: 'Property Details', price: '$500,000', bedrooms: '3', bathrooms: '2', sqft: '1,500' };
+      case 'itinerary':
+        return { title: 'Travel Itinerary', days: '7 Days', destination: 'Paris, France' };
+      case 'services':
+        return { title: 'Our Services', description: 'Professional services tailored to your needs' };
       default:
-        return {
-          title: 'Article Title',
-          subtitle: 'Article subtitle',
-          content: 'Your article content goes here...'
-        };
+        return { title: 'Page Title', content: 'Your content goes here...' };
     }
   };
 
   const getDefaultElementContent = (elementType) => {
     switch (elementType) {
-      case 'text':
-        return 'Your text here';
-      case 'heading':
-        return 'Your heading here';
-      case 'image':
-        return '';
-      case 'video':
-        return '';
-      case 'gallery':
-        return [];
-      default:
-        return '';
+      case 'text': return 'Click to edit this text';
+      case 'heading': return 'Your Heading Here';
+      case 'image': return 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=400&q=80';
+      case 'video': return 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+      case 'button': return 'Button Text';
+      default: return '';
     }
   };
 
   const getDefaultElementStyle = (elementType) => {
     switch (elementType) {
-      case 'text':
-        return { fontSize: '16px', color: '#333333', fontFamily: 'Arial' };
-      case 'heading':
-        return { fontSize: '32px', color: '#000000', fontFamily: 'Arial', fontWeight: 'bold' };
-      case 'image':
-        return { borderRadius: '8px' };
-      default:
-        return {};
+      case 'text': return { fontSize: '16px', color: '#333333', fontFamily: 'Arial', lineHeight: '1.5' };
+      case 'heading': return { fontSize: '32px', color: '#000000', fontFamily: 'Arial', fontWeight: 'bold' };
+      case 'button': return { backgroundColor: '#3B82F6', color: '#FFFFFF', padding: '10px 20px', borderRadius: '8px' };
+      default: return {};
     }
   };
 
-  const updatePageContent = (pageIndex, newContent) => {
-    const updatedPages = [...pages];
-    updatedPages[pageIndex].content = { ...updatedPages[pageIndex].content, ...newContent };
-    setPages(updatedPages);
+  const applyTemplate = (template) => {
+    const templatePages = template.pages.map((page, index) => ({
+      id: index + 1,
+      type: page.type,
+      title: page.title,
+      elements: [],
+      backgroundImage: page.backgroundImage || '',
+      content: getDefaultContent(page.type)
+    }));
+
+    setPages(templatePages);
+    setMagazineData({
+      title: template.name,
+      subtitle: `Professional ${template.category} publication`,
+      category: template.category
+    });
+    setSelectedTemplate(template);
+    toast.success(`${template.name} template applied!`);
+  };
+
+  const handleImageUpload = (elementId) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          updateElement(elementId, { content: event.target.result });
+          toast.success('Image uploaded!');
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
   };
 
   const saveDocument = () => {
@@ -216,83 +360,15 @@ const MagazineEditor = () => {
       pages: pages,
       lastModified: new Date().toISOString()
     };
-    
-    console.log('Saving magazine:', magazineDocument);
+    localStorage.setItem('magazine-draft', JSON.stringify(magazineDocument));
     toast.success('Magazine saved successfully!');
-    
-    // Here you would typically send to backend
-    // await saveMagazine(magazineDocument);
   };
 
   const previewDocument = () => {
-    // Create a temporary preview URL and navigate
     const previewData = { ...magazineData, pages };
     sessionStorage.setItem('magazine-preview', JSON.stringify(previewData));
-    
-    toast.success('Opening preview...');
     window.open('/magazine/preview', '_blank');
-  };
-
-  const exportDocument = () => {
-    const dataStr = JSON.stringify({ ...magazineData, pages }, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-    
-    const exportFileDefaultName = `${magazineData.title.replace(/\s+/g, '-').toLowerCase()}.json`;
-    
-    const linkElement = document.createElement('a');
-    linkElement.setAttribute('href', dataUri);
-    linkElement.setAttribute('download', exportFileDefaultName);
-    linkElement.click();
-    
-    toast.success('Magazine exported!');
-  };
-
-  const importDocument = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          setMagazineData({
-            title: imported.title || 'Imported Magazine',
-            subtitle: imported.subtitle || '',
-            category: imported.category || 'fashion'
-          });
-          setPages(imported.pages || []);
-          toast.success('Magazine imported successfully!');
-        } catch (error) {
-          toast.error('Error importing magazine file');
-        }
-      };
-      reader.readAsText(file);
-    }
-  };
-
-  const applyTemplate = (template) => {
-    if (template) {
-      const templatePages = mockData.magazinePages.slice(0, template.pages || 8).map((page, index) => ({
-        id: index + 1,
-        type: page.type,
-        title: `Page ${index + 1}`,
-        elements: [],
-        backgroundImage: page.backgroundImage || '',
-        content: {
-          title: page.title || page.header?.title || `Page ${index + 1}`,
-          subtitle: page.subtitle || page.header?.subtitle || '',
-          content: page.content || ''
-        }
-      }));
-      
-      setPages(templatePages);
-      setMagazineData({
-        title: `${template.name} Magazine`,
-        subtitle: `Professional ${template.category} magazine`,
-        category: template.category
-      });
-      setSelectedTemplate(template);
-      toast.success(`${template.name} template applied!`);
-    }
+    toast.success('Opening preview...');
   };
 
   return (
@@ -303,48 +379,19 @@ const MagazineEditor = () => {
       <div className="bg-white border-b border-gray-200 px-6 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <h1 className="text-lg font-semibold text-gray-900">
-              {id ? 'Edit Magazine' : 'New Magazine'}
-            </h1>
+            <h1 className="text-lg font-semibold text-gray-900">Magazine Editor</h1>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" title="Undo">
-                <Undo className="w-4 h-4" />
-              </Button>
-              <Button variant="outline" size="sm" title="Redo">
-                <Redo className="w-4 h-4" />
-              </Button>
+              <Button variant="outline" size="sm"><Undo className="w-4 h-4" /></Button>
+              <Button variant="outline" size="sm"><Redo className="w-4 h-4" /></Button>
             </div>
           </div>
           
           <div className="flex items-center gap-3">
-            <input
-              type="file"
-              accept=".json"
-              onChange={importDocument}
-              className="hidden"
-              id="import-file"
-            />
-            <Button
-              variant="outline"
-              onClick={() => document.getElementById('import-file').click()}
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              Import
-            </Button>
-            
-            <Button variant="outline" onClick={exportDocument}>
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </Button>
-            
             <Button variant="outline" onClick={previewDocument}>
-              <Eye className="w-4 h-4 mr-2" />
-              Preview
+              <Eye className="w-4 h-4 mr-2" />Preview
             </Button>
-            
             <Button onClick={saveDocument} className="bg-purple-600 hover:bg-purple-700">
-              <Save className="w-4 h-4 mr-2" />
-              Save
+              <Save className="w-4 h-4 mr-2" />Save
             </Button>
           </div>
         </div>
@@ -353,15 +400,59 @@ const MagazineEditor = () => {
       <div className="flex h-[calc(100vh-140px)]">
         {/* Left Sidebar - Tools */}
         <div className="w-80 bg-white border-r border-gray-200 overflow-y-auto">
-          <Tabs defaultValue="elements" className="w-full">
+          <Tabs defaultValue="templates" className="w-full">
             <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="elements">Elements</TabsTrigger>
               <TabsTrigger value="templates">Templates</TabsTrigger>
-              <TabsTrigger value="pages">Pages</TabsTrigger>
+              <TabsTrigger value="elements">Elements</TabsTrigger>
+              <TabsTrigger value="properties">Properties</TabsTrigger>
               <TabsTrigger value="settings">Settings</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="elements" className="p-4 space-y-4">
+            <TabsContent value="templates" className="p-4">
+              <div>
+                <h3 className="font-semibold text-gray-900 mb-4">Choose Template</h3>
+                
+                {/* Category Filter */}
+                <div className="mb-4">
+                  <select 
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                    onChange={(e) => {
+                      const category = e.target.value;
+                      // Filter templates by category
+                    }}
+                  >
+                    <option value="">All Categories</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="real-estate">Real Estate</option>
+                    <option value="travel">Travel</option>
+                    <option value="brochure">Business Brochure</option>
+                  </select>
+                </div>
+
+                <div className="space-y-3">
+                  {magazineTemplates.map((template) => (
+                    <div
+                      key={template.id}
+                      className={`border rounded-lg p-3 cursor-pointer transition-all hover:border-purple-300 ${
+                        selectedTemplate?.id === template.id ? 'border-purple-500 bg-purple-50' : 'border-gray-200'
+                      }`}
+                      onClick={() => applyTemplate(template)}
+                    >
+                      <img
+                        src={template.thumbnail}
+                        alt={template.name}
+                        className="w-full h-24 object-cover rounded mb-2"
+                      />
+                      <h4 className="font-medium text-sm text-gray-900">{template.name}</h4>
+                      <p className="text-xs text-gray-500 capitalize">{template.category}</p>
+                      <p className="text-xs text-gray-400">{template.pages.length} pages</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="elements" className="p-4">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-3">Add Elements</h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -369,7 +460,7 @@ const MagazineEditor = () => {
                     <Button
                       key={element.type}
                       variant="outline"
-                      className="h-20 flex flex-col items-center justify-center gap-2 hover:bg-gray-50"
+                      className="h-20 flex flex-col items-center justify-center gap-2"
                       onClick={() => addElement(element.type)}
                     >
                       <div className={`w-8 h-8 rounded-lg ${element.color} flex items-center justify-center`}>
@@ -380,143 +471,178 @@ const MagazineEditor = () => {
                   ))}
                 </div>
               </div>
-
-              {selectedElement && (
+            </TabsContent>
+            
+            <TabsContent value="properties" className="p-4">
+              {selectedElement ? (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-3">Properties</h3>
+                  <h3 className="font-semibold text-gray-900 mb-3">Element Properties</h3>
                   <Card className="p-4">
                     <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Width
-                        </label>
-                        <input
-                          type="number"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
-                          defaultValue="200"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Height
-                        </label>
-                        <input
-                          type="number"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
-                          defaultValue="100"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Background Color
-                        </label>
-                        <input
-                          type="color"
-                          className="w-full h-10 border border-gray-300 rounded-md"
-                          defaultValue="#ffffff"
-                        />
-                      </div>
+                      {(() => {
+                        const element = pages[selectedPage]?.elements?.find(el => el.id === selectedElement);
+                        if (!element) return null;
+                        
+                        return (
+                          <>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                              {element.type === 'text' || element.type === 'heading' ? (
+                                <textarea
+                                  value={element.content}
+                                  onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  rows="3"
+                                />
+                              ) : element.type === 'image' ? (
+                                <div>
+                                  <input
+                                    type="url"
+                                    value={element.content}
+                                    onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md mb-2"
+                                    placeholder="Image URL"
+                                  />
+                                  <Button 
+                                    onClick={() => handleImageUpload(selectedElement)}
+                                    className="w-full bg-blue-500 hover:bg-blue-600"
+                                  >
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Image
+                                  </Button>
+                                </div>
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={element.content}
+                                  onChange={(e) => updateElement(selectedElement, { content: e.target.value })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                />
+                              )}
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Width</label>
+                                <input
+                                  type="number"
+                                  value={element.width}
+                                  onChange={(e) => updateElement(selectedElement, { width: parseInt(e.target.value) })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                                <input
+                                  type="number"
+                                  value={element.height}
+                                  onChange={(e) => updateElement(selectedElement, { height: parseInt(e.target.value) })}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                />
+                              </div>
+                            </div>
+                            
+                            {(element.type === 'text' || element.type === 'heading') && (
+                              <>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Font Size</label>
+                                  <input
+                                    type="number"
+                                    value={parseInt(element.style.fontSize)}
+                                    onChange={(e) => updateElement(selectedElement, { 
+                                      style: { ...element.style, fontSize: `${e.target.value}px` }
+                                    })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+                                  <input
+                                    type="color"
+                                    value={element.style.color}
+                                    onChange={(e) => updateElement(selectedElement, { 
+                                      style: { ...element.style, color: e.target.value }
+                                    })}
+                                    className="w-full h-10 border border-gray-300 rounded-md"
+                                  />
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant={element.style.fontWeight === 'bold' ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => updateElement(selectedElement, { 
+                                      style: { ...element.style, fontWeight: element.style.fontWeight === 'bold' ? 'normal' : 'bold' }
+                                    })}
+                                  >
+                                    <Bold className="w-4 h-4" />
+                                  </Button>
+                                  <Button
+                                    variant={element.style.fontStyle === 'italic' ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => updateElement(selectedElement, { 
+                                      style: { ...element.style, fontStyle: element.style.fontStyle === 'italic' ? 'normal' : 'italic' }
+                                    })}
+                                  >
+                                    <Italic className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              </>
+                            )}
+                            
+                            <Button
+                              onClick={() => deleteElement(selectedElement)}
+                              className="w-full bg-red-500 hover:bg-red-600 text-white"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete Element
+                            </Button>
+                          </>
+                        );
+                      })()}
                     </div>
                   </Card>
                 </div>
+              ) : (
+                <div className="text-center text-gray-500 py-8">
+                  <Edit3 className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                  <p>Select an element to edit its properties</p>
+                </div>
               )}
-            </TabsContent>
-            
-            <TabsContent value="templates" className="p-4">
-              <TemplateSelector
-                templates={mockData.magazineTemplates}
-                onSelectTemplate={applyTemplate}
-                selectedTemplate={selectedTemplate}
-              />
-            </TabsContent>
-            
-            <TabsContent value="pages" className="p-4">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-gray-900">Page Types</h3>
-                </div>
-                
-                <div className="space-y-2 mb-6">
-                  {pageTypes.map((pageType) => (
-                    <Button
-                      key={pageType.type}
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => addPage(pageType.type)}
-                    >
-                      <pageType.icon className="w-4 h-4 mr-2" />
-                      {pageType.label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
             </TabsContent>
             
             <TabsContent value="settings" className="p-4">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Magazine Title
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Magazine Title</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
                     value={magazineData.title}
                     onChange={(e) => setMagazineData({...magazineData, title: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Subtitle
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
                   <input
                     type="text"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
                     value={magazineData.subtitle}
                     onChange={(e) => setMagazineData({...magazineData, subtitle: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Category
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                   <select 
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
                     value={magazineData.category}
                     onChange={(e) => setMagazineData({...magazineData, category: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
                   >
                     <option value="fashion">Fashion</option>
-                    <option value="lifestyle">Lifestyle</option>
-                    <option value="beauty">Beauty</option>
+                    <option value="real-estate">Real Estate</option>
                     <option value="travel">Travel</option>
-                    <option value="tech">Tech</option>
-                    <option value="business">Business</option>
+                    <option value="brochure">Business</option>
+                    <option value="lifestyle">Lifestyle</option>
                   </select>
-                </div>
-                
-                <div className="pt-4 border-t border-gray-200">
-                  <h4 className="font-medium text-gray-900 mb-3">Publication Info</h4>
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Issue Number
-                      </label>
-                      <input
-                        type="text"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
-                        placeholder="Issue #1"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Publication Date
-                      </label>
-                      <input
-                        type="date"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500"
-                      />
-                    </div>
-                  </div>
                 </div>
               </div>
             </TabsContent>
@@ -525,14 +651,70 @@ const MagazineEditor = () => {
 
         {/* Main Canvas */}
         <div className="flex-1 bg-gray-100 overflow-auto">
-          <PageEditor
-            page={pages[selectedPage]}
-            onPageUpdate={(updatedPage) => {
-              const updatedPages = [...pages];
-              updatedPages[selectedPage] = updatedPage;
-              setPages(updatedPages);
-            }}
-          />
+          <div className="p-8">
+            <div className="max-w-3xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-white shadow-xl rounded-lg overflow-hidden relative"
+                style={{ aspectRatio: '2/3', height: '600px' }}
+              >
+                {/* Background Image */}
+                {pages[selectedPage]?.backgroundImage && (
+                  <img
+                    src={pages[selectedPage].backgroundImage}
+                    alt="Background"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
+                
+                {/* Page Content */}
+                <div className="relative w-full h-full p-8">
+                  {pages[selectedPage]?.type === 'cover' && (
+                    <div className="flex flex-col justify-end h-full text-white">
+                      <h1 className="text-4xl font-bold mb-2">
+                        {pages[selectedPage].content.title}
+                      </h1>
+                      <p className="text-xl mb-4">
+                        {pages[selectedPage].content.subtitle}
+                      </p>
+                      <div className="text-sm opacity-75">
+                        {pages[selectedPage].content.issue} • {pages[selectedPage].content.date}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Dynamic Elements */}
+                  {pages[selectedPage]?.elements?.map((element) => (
+                    <div
+                      key={element.id}
+                      className={`absolute cursor-pointer border-2 ${
+                        selectedElement === element.id ? 'border-purple-500' : 'border-transparent hover:border-purple-300'
+                      }`}
+                      style={{
+                        left: `${element.x}px`,
+                        top: `${element.y}px`,
+                        width: `${element.width}px`,
+                        height: `${element.height}px`,
+                        ...element.style
+                      }}
+                      onClick={() => setSelectedElement(element.id)}
+                    >
+                      {element.type === 'text' || element.type === 'heading' ? (
+                        <div style={element.style}>{element.content}</div>
+                      ) : element.type === 'image' ? (
+                        <img src={element.content} alt="" className="w-full h-full object-cover rounded" />
+                      ) : element.type === 'video' ? (
+                        <video src={element.content} className="w-full h-full object-cover rounded" controls />
+                      ) : element.type === 'button' ? (
+                        <button style={element.style} className="w-full h-full rounded">{element.content}</button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
         </div>
 
         {/* Right Sidebar - Pages */}
@@ -557,31 +739,16 @@ const MagazineEditor = () => {
                   }`}
                   onClick={() => setSelectedPage(index)}
                 >
-                  <div className="aspect-[3/4] bg-gray-100 rounded mb-3 relative overflow-hidden">
+                  <div className="aspect-[2/3] bg-gray-100 rounded mb-2 relative overflow-hidden">
                     {page.backgroundImage ? (
-                      <img
-                        src={page.backgroundImage}
-                        alt={`Page ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={page.backgroundImage} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-400">
+                      <div className="flex items-center justify-center h-full text-xs text-gray-400">
                         {page.type === 'cover' ? 'Cover' : `Page ${index + 1}`}
                       </div>
                     )}
                     
-                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          duplicatePage(index);
-                        }}
-                        className="w-6 h-6 p-0 bg-white/80 hover:bg-white"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </Button>
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Button
                         size="sm"
                         variant="ghost"
@@ -597,14 +764,9 @@ const MagazineEditor = () => {
                   </div>
                   
                   <div className="text-center">
-                    <span className={`text-sm font-medium ${
-                      selectedPage === index ? 'text-purple-700' : 'text-gray-700'
-                    }`}>
+                    <span className="text-sm font-medium text-gray-700">
                       {page.title}
                     </span>
-                    <p className="text-xs text-gray-500 capitalize mt-1">
-                      {page.type.replace('-', ' ')}
-                    </p>
                   </div>
                 </motion.div>
               ))}

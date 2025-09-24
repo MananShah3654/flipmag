@@ -18,10 +18,10 @@ const mockData = {
     },
     {
       id: '2',
-      title: 'Urban Style Chronicles',
-      description: 'Street fashion meets high-end couture in this exclusive urban style guide.',
-      coverImage: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
-      category: 'fashion',
+      title: 'Luxury Real Estate Portfolio',
+      description: 'Exclusive properties and investment opportunities in prime locations.',
+      coverImage: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      category: 'real-estate',
       pages: 24,
       views: 8200,
       shares: 156,
@@ -33,11 +33,26 @@ const mockData = {
     },
     {
       id: '3',
-      title: 'Beauty & Wellness Weekly',
-      description: 'Your guide to natural beauty routines and wellness practices for modern life.',
-      coverImage: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
-      category: 'beauty',
-      pages: 20,
+      title: 'Wanderlust Travel Guide',
+      description: 'Discover breathtaking destinations and travel experiences around the world.',
+      coverImage: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      category: 'travel',
+      pages: 28,
+      views: 15200,
+      shares: 432,
+      author: {
+        name: 'Alex Thompson',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=256&q=80'
+      },
+      createdAt: '2024-01-08'
+    },
+    {
+      id: '4',
+      title: 'Business Solutions Brochure',
+      description: 'Professional services and solutions for modern businesses.',
+      coverImage: 'https://images.unsplash.com/photo-1560472355-536de3962603?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      category: 'brochure',
+      pages: 16,
       views: 6800,
       shares: 89,
       author: {
@@ -49,7 +64,7 @@ const mockData = {
   ],
 
   magazinePages: [
-    // Cover Page (Right side - Page 1)
+    // Cover Page (Page 1)
     {
       type: 'cover',
       backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
@@ -60,7 +75,7 @@ const mockData = {
       pageNumber: 1
     },
     
-    // Table of Contents (Left side - Page 2)
+    // Table of Contents (Page 2)
     {
       type: 'toc',
       title: 'Contents',
@@ -78,7 +93,7 @@ const mockData = {
       pageNumber: 2
     },
     
-    // Editor's Note (Right side - Page 3)
+    // Editor's Note (Page 3)
     {
       type: 'content',
       header: {
@@ -98,31 +113,18 @@ const mockData = {
       pageNumber: 3
     },
     
-    // Fashion Collection Spread (Left side - Page 4)
+    // Spring Collection Feature (Page 4)
     {
-      type: 'spread-left',
+      type: 'content',
       header: {
         title: 'Spring Collection 2025',
         subtitle: 'Sustainable luxury meets modern elegance'
       },
-      layout: 'text-left',
-      content: `This season's collection celebrates the marriage of ethical production and timeless design. Each piece tells a story of craftsmanship and conscious creation.\n\nOur featured organic cotton dress showcases flowing lines that complement the natural movement of the body, while the recycled silk accessories add touches of luxury that align with our values.\n\nEvery garment in this collection is produced using renewable energy and fair-trade practices, proving that style and sustainability can coexist beautifully.\n\n"We're not just making clothes, we're crafting a better future," says designer Aria Chen.`,
-      stats: [
-        { label: '100% Organic Materials', value: '✓' },
-        { label: 'Carbon Neutral Production', value: '✓' },
-        { label: 'Fair Trade Certified', value: '✓' },
-        { label: 'Recyclable Packaging', value: '✓' }
-      ],
-      pageNumber: 4
-    },
-    
-    // Fashion Collection Spread (Right side - Page 5)
-    {
-      type: 'spread-right',
       mainImage: {
         url: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
         alt: 'Spring fashion collection'
       },
+      content: `This season's collection celebrates the marriage of ethical production and timeless design. Each piece tells a story of craftsmanship and conscious creation.\n\nOur featured organic cotton dress showcases flowing lines that complement the natural movement of the body, while the recycled silk accessories add touches of luxury that align with our values.\n\nEvery garment in this collection is produced using renewable energy and fair-trade practices, proving that style and sustainability can coexist beautifully.\n\n"We're not just making clothes, we're crafting a better future," says designer Aria Chen.`,
       hotspots: [
         {
           type: 'product',
@@ -139,47 +141,18 @@ const mockData = {
           title: 'Recycled Silk Scarf - $95',
           description: 'Luxurious scarf made from recycled silk fibers',
           productId: 'scarf-001'
-        },
-        {
-          type: 'product',
-          x: 50,
-          y: 25,
-          title: 'Eco-Leather Bag - $340',
-          description: 'Handcrafted bag from plant-based leather',
-          productId: 'bag-001'
         }
       ],
-      pageNumber: 5
+      pageNumber: 4
     },
     
-    // Behind the Scenes Spread (Left side - Page 6)
+    // Behind the Scenes (Page 5)
     {
-      type: 'spread-left',
+      type: 'content',
       header: {
         title: 'Behind the Scenes',
         subtitle: 'The making of our cover story'
       },
-      gallery: [
-        {
-          url: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-          caption: 'Setting up the photo shoot'
-        },
-        {
-          url: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-          caption: 'Model preparation'
-        },
-        {
-          url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-          caption: 'Final styling touches'
-        }
-      ],
-      content: `Go behind the cameras with our exclusive look at the creative process of our latest photo shoot.\n\nOur team spent three days creating the perfect atmosphere to showcase this season's sustainable collection. From the eco-friendly set design to the natural lighting techniques, every detail was carefully planned.`,
-      pageNumber: 6
-    },
-    
-    // Behind the Scenes Video Spread (Right side - Page 7)
-    {
-      type: 'spread-right',
       video: {
         id: 'video-001',
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
@@ -187,18 +160,17 @@ const mockData = {
         title: 'Behind the Scenes: Full Video',
         description: 'Watch the complete behind-the-scenes footage'
       },
-      content: `This intimate look reveals the collaboration between photographers, stylists, and models that creates the magic you see in every issue.\n\nClick play to watch our exclusive behind-the-scenes video and see how fashion magic is made.`,
-      pageNumber: 7
+      content: `Go behind the cameras with our exclusive look at the creative process of our latest photo shoot.\n\nOur team spent three days creating the perfect atmosphere to showcase this season's sustainable collection. From the eco-friendly set design to the natural lighting techniques, every detail was carefully planned.\n\nThis intimate look reveals the collaboration between photographers, stylists, and models that creates the magic you see in every issue.`,
+      pageNumber: 5
     },
     
-    // Sustainable Fashion Feature (Left side - Page 8)
+    // Sustainable Fashion Feature (Page 6)
     {
       type: 'content',
       header: {
         title: 'The Sustainable Revolution',
         subtitle: 'How fashion is changing the world'
       },
-      layout: 'full-width',
       mainImage: {
         url: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
         alt: 'Sustainable fashion production'
@@ -213,10 +185,10 @@ const mockData = {
           { label: 'Waste Reduction', value: '50%', trend: 'down' }
         ]
       },
-      pageNumber: 8
+      pageNumber: 6
     },
     
-    // Designer Spotlight (Right side - Page 9)
+    // Designer Spotlight (Page 7)
     {
       type: 'content',
       header: {
@@ -233,44 +205,14 @@ const mockData = {
         author: "Aria Chen",
         title: "Sustainable Fashion Designer"
       },
-      pageNumber: 9
+      pageNumber: 7
     },
     
-    // Street Style Spread (Left side - Page 10)
-    {
-      type: 'spread-left',
-      header: {
-        title: 'Street Style',
-        subtitle: 'Tokyo Fashion Week captured'
-      },
-      layout: 'grid',
-      images: [
-        {
-          url: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          caption: 'Minimalist chic in Harajuku'
-        },
-        {
-          url: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          caption: 'Bold patterns in Shibuya'
-        },
-        {
-          url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          caption: 'Avant-garde layers in Ginza'
-        },
-        {
-          url: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          caption: 'Colorful street fashion'
-        }
-      ],
-      content: `Tokyo Fashion Week brought together the most innovative street style looks from across the city. From the avant-garde styles of Harajuku to the sophisticated minimalism of Ginza, Tokyo's fashion scene continues to inspire global trends.`,
-      pageNumber: 10
-    },
-    
-    // Street Style Feature (Right side - Page 11)
+    // Street Style Feature (Page 8)
     {
       type: 'content',
       header: {
-        title: 'The New Tokyo Style',
+        title: 'Street Style: Tokyo Fashion Week',
         subtitle: 'Where tradition meets innovation'
       },
       mainImage: {
@@ -294,10 +236,10 @@ const mockData = {
           image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
         }
       ],
-      pageNumber: 11
+      pageNumber: 8
     },
     
-    // Beauty Trends (Left side - Page 12)
+    // Beauty Trends (Page 9)
     {
       type: 'content',
       header: {
@@ -317,16 +259,12 @@ const mockData = {
         {
           title: 'Perfect Your Brow Game',
           description: 'Use a spoolie and tinted gel for natural-looking definition'
-        },
-        {
-          title: 'Metallic Eyes Made Easy',
-          description: 'Apply cream eyeshadow with your finger for the most natural blend'
         }
       ],
-      pageNumber: 12
+      pageNumber: 9
     },
     
-    // Shopping Guide (Right side - Page 13)
+    // Shopping Guide (Page 10)
     {
       type: 'shopping',
       header: {
@@ -349,29 +287,13 @@ const mockData = {
           price: '$89',
           image: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
           sustainability: 'GOTS Certified Organic'
-        },
-        {
-          id: 'product-3',
-          name: 'Recycled Polyester Blazer',
-          brand: 'ReNew Fashion',
-          price: '$220',
-          image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          sustainability: 'Made from 15 plastic bottles'
-        },
-        {
-          id: 'product-4',
-          name: 'Vegan Leather Boots',
-          brand: 'Plant Based',
-          price: '$175',
-          image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-          sustainability: 'Pineapple leather alternative'
         }
       ],
       content: `Curated selection of sustainable fashion pieces that don't compromise on style. Each item has been chosen for its ethical production methods and timeless appeal.`,
-      pageNumber: 13
+      pageNumber: 10
     },
     
-    // Back Cover (Left side - Page 14)
+    // Back Cover (Page 11)
     {
       type: 'back-cover',
       backgroundImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
@@ -385,51 +307,7 @@ const mockData = {
         instagram: '@fashionforward',
         website: 'fashionforward.com'
       },
-      pageNumber: 14
-    }
-  ],
-
-  magazineTemplates: [
-    {
-      id: 'template-1',
-      name: 'Fashion Editorial',
-      category: 'Fashion',
-      thumbnail: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-      pages: 16,
-      layouts: [
-        { type: 'cover', name: 'Fashion Cover' },
-        { type: 'toc', name: 'Table of Contents' },
-        { type: 'content', name: 'Editorial Page' },
-        { type: 'spread-left', name: 'Left Spread' },
-        { type: 'spread-right', name: 'Right Spread' },
-        { type: 'shopping', name: 'Shopping Guide' },
-        { type: 'back-cover', name: 'Back Cover' }
-      ]
-    },
-    {
-      id: 'template-2',
-      name: 'Lifestyle Magazine',
-      category: 'Lifestyle',
-      thumbnail: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-      pages: 24,
-      layouts: [
-        { type: 'cover', name: 'Lifestyle Cover' },
-        { type: 'toc', name: 'Contents' },
-        { type: 'content', name: 'Feature Article' },
-        { type: 'gallery', name: 'Photo Gallery' }
-      ]
-    },
-    {
-      id: 'template-3',
-      name: 'Business Quarterly',
-      category: 'Business',
-      thumbnail: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
-      pages: 32,
-      layouts: [
-        { type: 'cover', name: 'Business Cover' },
-        { type: 'content', name: 'Executive Summary' },
-        { type: 'infographic', name: 'Data Visualization' }
-      ]
+      pageNumber: 11
     }
   ],
 
