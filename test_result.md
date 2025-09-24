@@ -185,7 +185,8 @@ test_plan:
   current_focus:
     - "Template Editability Enhancement"
     - "GitHub Push Setup"
-  stuck_tasks: []
+  stuck_tasks:
+    - "Template Editability Enhancement"
   test_all: false
   test_priority: "high_first"
 
