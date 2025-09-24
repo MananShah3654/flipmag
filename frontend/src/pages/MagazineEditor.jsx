@@ -44,6 +44,8 @@ const MagazineEditor = () => {
   const [selectedElement, setSelectedElement] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [editMode, setEditMode] = useState(false);
+  const [isEditingPageContent, setIsEditingPageContent] = useState(false);
+  const [customTemplates, setCustomTemplates] = useState([]);
   const [magazineData, setMagazineData] = useState({
     title: 'New Magazine',
     subtitle: 'Create your digital magazine',
