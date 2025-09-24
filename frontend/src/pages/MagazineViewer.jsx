@@ -49,33 +49,23 @@ const MagazineViewer = () => {
   }, [id]);
 
   const nextPage = () => {
-    if (flipBookRef.current) {
-      try {
-        flipBookRef.current.pageFlip().flipNext();
-      } catch (error) {
-        console.error('Error flipping to next page:', error);
-      }
+    if (currentPage < totalPages - 2) {
+      setCurrentPage(currentPage + 2); // Move by 2 pages for spread
     }
   };
 
   const prevPage = () => {
-    if (flipBookRef.current) {
-      try {
-        flipBookRef.current.pageFlip().flipPrev();
-      } catch (error) {
-        console.error('Error flipping to previous page:', error);
-      }
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 2); // Move by 2 pages for spread
+    } else {
+      setCurrentPage(0);
     }
   };
 
   const goToPage = (pageNumber) => {
-    if (flipBookRef.current) {
-      try {
-        flipBookRef.current.pageFlip().flip(pageNumber);
-      } catch (error) {
-        console.error('Error flipping to page:', pageNumber, error);
-      }
-    }
+    // Ensure we land on even page numbers for proper spreads
+    const targetPage = pageNumber % 2 === 0 ? pageNumber : pageNumber - 1;
+    setCurrentPage(Math.max(0, Math.min(targetPage, totalPages - 2)));
     setShowTOC(false);
   };
 
