@@ -1,100 +1,71 @@
-/* Magazine flipbook with realistic page curl effects */
+/* Clean Magazine flipbook with realistic page curl effects */
 .magazine-flipbook-container {
-  perspective: 2400px;
+  perspective: 2000px;
   transform-style: preserve-3d;
 }
 
-.magazine-flipbook {
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+.magazine-flipbook-clean {
   border-radius: 8px;
-  overflow: visible !important;
+  overflow: visible;
+  background: transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
 }
 
-.magazine-flipbook .stf__parent {
-  perspective: 2400px;
+.magazine-flipbook-clean .stf__parent {
+  perspective: 2000px;
   transform-style: preserve-3d;
+  background: transparent;
 }
 
-.magazine-flipbook .stf__item {
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+.magazine-flipbook-clean .stf__item {
+  box-shadow: none !important;
   border-radius: 4px;
   overflow: hidden;
+  background: white;
 }
 
-.magazine-flipbook .stf__wrapper {
+.magazine-flipbook-clean .stf__wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
+  background: transparent;
 }
 
-/* Page wrapper for content */
+/* Remove all extra shadow effects */
+.magazine-flipbook-clean .stf__item::before,
+.magazine-flipbook-clean .stf__item::after {
+  display: none !important;
+}
+
+/* Clean page wrapper for content */
 .magazine-page-wrapper {
   width: 100%;
   height: 100%;
   background: white;
   overflow: hidden;
   position: relative;
+  border-radius: 4px;
 }
 
-/* Enhanced page flip animations */
-.magazine-flipbook .stf__item {
-  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+/* Remove paper texture overlay that might cause extra shadows */
+.magazine-page-wrapper::after {
+  display: none;
 }
 
-.magazine-flipbook .stf__item:hover {
-  transform: rotateY(2deg);
+/* Simple hover effect without extra shadows */
+.magazine-flipbook-clean:hover {
+  transform: scale(1.01);
+  transition: transform 0.3s ease;
 }
 
-/* Page curl effect when flipping */
-.magazine-flipbook .stf__item.--left {
-  transform-origin: right center;
+/* Clean page flip transitions */
+.magazine-flipbook-clean .stf__item {
+  transition: none;
 }
 
-.magazine-flipbook .stf__item.--right {
-  transform-origin: left center;
-}
-
-/* Shadow effects during page turn */
-.magazine-flipbook .stf__item.--flipping {
-  box-shadow: 
-    0 0 50px rgba(0, 0, 0, 0.4),
-    inset 0 0 20px rgba(0, 0, 0, 0.1);
-}
-
-/* Page corner curl effect */
-.magazine-flipbook .stf__item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, transparent 45%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.1) 100%);
-  transform: rotate(45deg);
-  transform-origin: bottom left;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.magazine-flipbook .stf__item:hover::before {
-  opacity: 1;
-}
-
-/* Spine shadow effect */
-.magazine-flipbook .stf__item:first-child::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: -2px;
-  width: 4px;
-  height: 100%;
-  background: linear-gradient(to right, 
-    transparent 0%, 
-    rgba(0,0,0,0.1) 50%, 
-    rgba(0,0,0,0.2) 100%);
-  z-index: 5;
+/* Remove all shadow and curl effects from CSS */
+.magazine-flipbook-clean .stf__item.--flipping {
+  box-shadow: none !important;
 }
 
 /* Page number styling */
@@ -107,29 +78,14 @@
   font-weight: 500;
 }
 
-/* Realistic paper texture */
-.magazine-page-wrapper::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(0,0,0,0.02) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* Fullscreen adjustments */
-.magazine-flipbook.--fullscreen {
+.magazine-flipbook-clean.--fullscreen {
   width: 90vw !important;
   height: 90vh !important;
 }
 
 /* Loading state */
-.magazine-flipbook .loading {
+.magazine-flipbook-clean .loading {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,14 +103,14 @@
 
 /* Responsive design */
 @media (max-width: 1200px) {
-  .magazine-flipbook {
+  .magazine-flipbook-clean {
     width: 500px !important;
     height: 700px !important;
   }
 }
 
 @media (max-width: 768px) {
-  .magazine-flipbook {
+  .magazine-flipbook-clean {
     width: 90vw !important;
     height: 70vh !important;
   }
@@ -164,24 +120,20 @@
   }
 }
 
-/* Interactive hover effects */
-.magazine-flipbook:hover {
-  transform: rotateY(1deg);
+/* Remove all custom animations that might interfere */
+.page-flip-left,
+.page-flip-right,
+.page-curl-left,
+.page-curl-right,
+.page-turn-left,
+.page-turn-right {
+  animation: none !important;
+  background: none !important;
 }
 
-.magazine-flipbook:hover .stf__item {
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
-}
-
-/* Page turning sound effect (visual feedback) */
-@keyframes pageFlipFeedback {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.02); }
-  100% { transform: scale(1); }
-}
-
-.magazine-flipbook .stf__item.--turning {
-  animation: pageFlipFeedback 0.6s ease-out;
+/* Let react-pageflip handle all the animations */
+.magazine-flipbook-clean * {
+  box-shadow: none !important;
 }
 
 /* Hotspot animations */
