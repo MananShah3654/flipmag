@@ -31,6 +31,7 @@ import SocialShareModal from '../components/SocialShareModal';
 const MagazineViewer = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const flipBookRef = useRef();
   
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
