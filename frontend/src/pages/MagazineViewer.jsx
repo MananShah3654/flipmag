@@ -40,12 +40,26 @@ const MagazineViewer = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
   const [magazine, setMagazine] = useState(null);
+  const [magazinePages, setMagazinePages] = useState([]);
   const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
-    const foundMagazine = mockData.magazines.find(m => m.id === id) || mockData.magazines[0];
-    setMagazine(foundMagazine);
-    setTotalPages(mockData.magazinePages.length);
+    // Check if this is a preview from the editor
+    const previewData = sessionStorage.getItem('magazine-preview');
+    
+    if (previewData) {
+      // Use editor data for preview
+      const editorMagazine = JSON.parse(previewData);
+      setMagazine(editorMagazine);
+      setMagazinePages(editorMagazine.pages || []);
+      setTotalPages(editorMagazine.pages?.length || 0);
+    } else {
+      // Use mock data for regular viewing
+      const foundMagazine = mockData.magazines.find(m => m.id === id) || mockData.magazines[0];
+      setMagazine(foundMagazine);
+      setMagazinePages(mockData.magazinePages);
+      setTotalPages(mockData.magazinePages.length);
+    }
   }, [id]);
 
   const nextPage = () => {
