@@ -13,6 +13,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/magazine/:id" element={<MagazineViewer />} />
+          <Route path="/magazine/preview" element={<MagazineViewer />} />
           <Route path="/editor/:id?" element={<MagazineEditor />} />
         </Routes>
       </BrowserRouter>
