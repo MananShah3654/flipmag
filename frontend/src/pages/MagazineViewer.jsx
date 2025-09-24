@@ -214,110 +214,55 @@ const MagazineViewer = () => {
         </div>
       </motion.div>
 
-      {/* Magazine Container */}
-      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] p-6 overflow-hidden">
+      {/* Magazine Container with Real Page Curl Effect */}
+      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] p-6">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: zoom, opacity: 1 }}
           transition={{ duration: 0.6 }}
-          className="relative magazine-container"
+          className="relative magazine-flipbook-container"
           style={{ transform: `scale(${zoom})` }}
         >
-          {/* Full Screen Two-Page Spread Container */}
-          <div 
-            className="flex bg-white rounded-lg shadow-2xl overflow-hidden magazine-spread relative" 
-            style={{ 
-              width: isFullscreen ? '100vw' : '1400px', 
-              height: isFullscreen ? '100vh' : '900px',
-              maxWidth: '100vw',
-              maxHeight: '100vh'
+          <HTMLFlipBook
+            ref={flipBookRef}
+            width={isFullscreen ? 700 : 600}
+            height={isFullscreen ? 900 : 800}
+            size="stretch"
+            minWidth={400}
+            maxWidth={1000}
+            minHeight={500}
+            maxHeight={1200}
+            maxShadowOpacity={1}
+            showCover={true}
+            mobileScrollSupport={false}
+            onFlip={onFlip}
+            className="magazine-flipbook"
+            startPage={0}
+            drawShadow={true}
+            flippingTime={1200}
+            usePortrait={false}
+            startZIndex={0}
+            autoSize={false}
+            clickEventForward={true}
+            useMouseEvents={true}
+            swipeDistance={50}
+            showPageCorners={true}
+            disableFlipByClick={false}
+            style={{
+              boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+              borderRadius: '8px'
             }}
           >
-            {/* Left Page */}
-            <div className={`w-1/2 h-full relative border-r border-gray-300 transition-all duration-1000 ${
-              currentPage > 0 ? 'page-flip-left' : ''
-            }`}>
-              {currentPage > 0 && mockData.magazinePages[currentPage - 1] ? (
+            {mockData.magazinePages && mockData.magazinePages.map((page, index) => (
+              <div key={index} className="magazine-page-wrapper">
                 <MagazinePage 
-                  pageData={mockData.magazinePages[currentPage - 1]} 
-                  pageNumber={currentPage - 1}
-                  isActive={true}
+                  pageData={page} 
+                  pageNumber={index}
+                  isActive={Math.abs(currentPage - index) <= 1}
                 />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">📖</div>
-                    <span className="text-gray-500 text-xl font-medium">Inside Front Cover</span>
-                  </div>
-                </div>
-              )}
-              
-              {/* Page Curl Shadow Effect */}
-              <div className="absolute top-0 right-0 w-8 h-full bg-gradient-to-l from-black/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-            </div>
-            
-            {/* Right Page */}
-            <div className={`w-1/2 h-full relative transition-all duration-1000 ${
-              currentPage < mockData.magazinePages.length ? 'page-flip-right' : ''
-            }`}>
-              {currentPage < mockData.magazinePages.length && mockData.magazinePages[currentPage] ? (
-                <MagazinePage 
-                  pageData={mockData.magazinePages[currentPage]} 
-                  pageNumber={currentPage}
-                  isActive={true}
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">📚</div>
-                    <span className="text-gray-500 text-xl font-medium">Inside Back Cover</span>
-                  </div>
-                </div>
-              )}
-              
-              {/* Page Curl Shadow Effect */}
-              <div className="absolute top-0 left-0 w-8 h-full bg-gradient-to-r from-black/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-            </div>
-            
-            {/* Central Spine Shadow */}
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-2 h-full bg-gradient-to-r from-black/20 via-black/10 to-black/20 pointer-events-none"></div>
-          </div>
-          
-          {/* Page Turn Animation Overlay */}
-          <div className="absolute inset-0 pointer-events-none">
-            {/* Left page turn effect */}
-            <div className="absolute left-0 top-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/20 to-white/40 opacity-0 transition-opacity duration-1000 page-turn-left"></div>
-            
-            {/* Right page turn effect */}
-            <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-transparent via-white/20 to-white/40 opacity-0 transition-opacity duration-1000 page-turn-right"></div>
-          </div>
-          
-          {/* Page Curl Animation on Click */}
-          <div 
-            className="absolute left-0 top-0 w-1/2 h-full cursor-pointer z-10"
-            onClick={prevPage}
-            onMouseEnter={() => {
-              const leftCurl = document.querySelector('.page-turn-left');
-              if (leftCurl) leftCurl.style.opacity = '0.3';
-            }}
-            onMouseLeave={() => {
-              const leftCurl = document.querySelector('.page-turn-left');
-              if (leftCurl) leftCurl.style.opacity = '0';
-            }}
-          ></div>
-          
-          <div 
-            className="absolute right-0 top-0 w-1/2 h-full cursor-pointer z-10"
-            onClick={nextPage}
-            onMouseEnter={() => {
-              const rightCurl = document.querySelector('.page-turn-right');
-              if (rightCurl) rightCurl.style.opacity = '0.3';
-            }}
-            onMouseLeave={() => {
-              const rightCurl = document.querySelector('.page-turn-right');
-              if (rightCurl) rightCurl.style.opacity = '0';
-            }}
-          ></div>
+              </div>
+            ))}
+          </HTMLFlipBook>
         </motion.div>
       </div>
 
