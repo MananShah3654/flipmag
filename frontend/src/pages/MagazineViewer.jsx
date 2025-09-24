@@ -286,11 +286,11 @@ const MagazineViewer = () => {
             
             <div className="flex items-center gap-4">
               <span className="text-white text-sm font-medium">
-                Spread {Math.floor(currentPage / 2) + 1} of {Math.ceil(totalPages / 2)}
+                Page {currentPage + 1} of {totalPages}
               </span>
               <div className="h-4 w-px bg-white/20"></div>
               <span className="text-white text-xs opacity-75">
-                Pages {currentPage === 0 ? 'Cover' : currentPage} - {currentPage + 1 > totalPages ? 'Back' : currentPage + 1}
+                {magazine?.title}
               </span>
             </div>
             
