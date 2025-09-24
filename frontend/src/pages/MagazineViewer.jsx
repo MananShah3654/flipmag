@@ -305,30 +305,30 @@ const MagazineViewer = () => {
         </motion.div>
       </div>
 
-      {/* Navigation Controls */}
+      {/* Navigation Controls - Always visible but positioned differently in fullscreen */}
       <motion.div 
         initial={{ y: 100 }}
         animate={{ y: 0 }}
-        className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50"
+        className={isFullscreen ? "fullscreen-navigation" : "fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50"}
       >
-        <Card className="bg-black/20 backdrop-blur-sm border-white/10 p-4">
+        <Card className={`${isFullscreen ? 'bg-black/40 backdrop-blur-sm border-white/20' : 'bg-black/20 backdrop-blur-sm border-white/10'} p-4`}>
           <div className="flex items-center gap-6">
             <Button
               variant="ghost"
               size="sm"
               onClick={prevPage}
               disabled={currentPage === 0}
-              className="text-white hover:bg-white/10 disabled:opacity-50"
+              className={`${isFullscreen ? 'text-white hover:bg-white/20' : 'text-white hover:bg-white/10'} disabled:opacity-50`}
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
             
             <div className="flex items-center gap-4">
-              <span className="text-white text-sm font-medium">
+              <span className={`${isFullscreen ? 'text-white' : 'text-white'} text-sm font-medium`}>
                 Page {currentPage + 1} of {totalPages}
               </span>
-              <div className="h-4 w-px bg-white/20"></div>
-              <span className="text-white text-xs opacity-75">
+              <div className={`h-4 w-px ${isFullscreen ? 'bg-white/30' : 'bg-white/20'}`}></div>
+              <span className={`${isFullscreen ? 'text-white/90' : 'text-white'} text-xs opacity-75`}>
                 {magazine?.title}
               </span>
             </div>
@@ -338,7 +338,7 @@ const MagazineViewer = () => {
               size="sm"
               onClick={nextPage}
               disabled={currentPage >= totalPages - 1}
-              className="text-white hover:bg-white/10 disabled:opacity-50"
+              className={`${isFullscreen ? 'text-white hover:bg-white/20' : 'text-white hover:bg-white/10'} disabled:opacity-50`}
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
