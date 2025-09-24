@@ -128,103 +128,128 @@ const MagazineViewer = () => {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMjIiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIxLjUiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-20"></div>
       </div>
 
-      {/* Top Navigation */}
-      <motion.div 
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        className="relative z-50 bg-black/20 backdrop-blur-sm border-b border-white/10"
-      >
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/')}
-                className="text-white hover:bg-white/10"
-              >
-                <Home className="w-4 h-4 mr-2" />
-                Home
-              </Button>
-              
-              <div className="h-6 w-px bg-white/20"></div>
-              
-              <h1 className="text-white font-medium">{magazine.title}</h1>
-            </div>
+      {/* Top Navigation - Hide in fullscreen or show as overlay */}
+      {!isFullscreen && (
+        <motion.div 
+          initial={{ y: -100 }}
+          animate={{ y: 0 }}
+          className="relative z-50 bg-black/20 backdrop-blur-sm border-b border-white/10"
+        >
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/')}
+                  className="text-white hover:bg-white/10"
+                >
+                  <Home className="w-4 h-4 mr-2" />
+                  Home
+                </Button>
+                
+                <div className="h-6 w-px bg-white/20"></div>
+                
+                <h1 className="text-white font-medium">{magazine.title}</h1>
+              </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleZoomOut}
-                className="text-white hover:bg-white/10"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </Button>
-              
-              <span className="text-white text-sm font-medium min-w-[60px] text-center">
-                {Math.round(zoom * 100)}%
-              </span>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleZoomIn}
-                className="text-white hover:bg-white/10"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </Button>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={resetZoom}
-                className="text-white hover:bg-white/10"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </Button>
-              
-              <div className="h-6 w-px bg-white/20"></div>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowTOC(!showTOC)}
-                className="text-white hover:bg-white/10"
-              >
-                Contents
-              </Button>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsFavorited(!isFavorited)}
-                className="text-white hover:bg-white/10"
-              >
-                <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current text-red-500' : ''}`} />
-              </Button>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowShareModal(true)}
-                className="text-white hover:bg-white/10"
-              >
-                <Share2 className="w-4 h-4" />
-              </Button>
-              
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleFullscreen}
-                className="text-white hover:bg-white/10"
-              >
-                <Fullscreen className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleZoomOut}
+                  className="text-white hover:bg-white/10"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </Button>
+                
+                <span className="text-white text-sm font-medium min-w-[60px] text-center">
+                  {Math.round(zoom * 100)}%
+                </span>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleZoomIn}
+                  className="text-white hover:bg-white/10"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetZoom}
+                  className="text-white hover:bg-white/10"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
+                
+                <div className="h-6 w-px bg-white/20"></div>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowTOC(!showTOC)}
+                  className="text-white hover:bg-white/10"
+                >
+                  Contents
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsFavorited(!isFavorited)}
+                  className="text-white hover:bg-white/10"
+                >
+                  <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current text-red-500' : ''}`} />
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowShareModal(true)}
+                  className="text-white hover:bg-white/10"
+                >
+                  <Share2 className="w-4 h-4" />
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleFullscreen}
+                  className="text-white hover:bg-white/10"
+                >
+                  <Fullscreen className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </div>
+        </motion.div>
+      )}
+
+      {/* Fullscreen Controls Overlay */}
+      {isFullscreen && (
+        <div className="fullscreen-controls">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowTOC(!showTOC)}
+            className="text-white hover:bg-white/20 bg-black/40 backdrop-blur-sm"
+          >
+            Contents
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleFullscreen}
+            className="text-white hover:bg-white/20 bg-black/40 backdrop-blur-sm"
+          >
+            <Fullscreen className="w-4 h-4" />
+          </Button>
         </div>
-      </motion.div>
+      )}
 
       {/* Magazine Container with Perfect Fullscreen Support */}
       <div className={`relative z-10 flex items-center justify-center ${
