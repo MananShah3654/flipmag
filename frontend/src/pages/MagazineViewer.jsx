@@ -48,13 +48,33 @@ const MagazineViewer = () => {
 
   const nextPage = () => {
     if (currentPage < totalPages - 2) {
-      setCurrentPage(currentPage + 2); // Move by 2 pages for spread
+      // Add curl animation
+      const rightPage = document.querySelector('.magazine-spread .w-1\\/2:last-child');
+      if (rightPage) {
+        rightPage.classList.add('page-curl-right');
+        setTimeout(() => {
+          setCurrentPage(currentPage + 2);
+          rightPage.classList.remove('page-curl-right');
+        }, 750);
+      } else {
+        setCurrentPage(currentPage + 2);
+      }
     }
   };
 
   const prevPage = () => {
     if (currentPage > 1) {
-      setCurrentPage(currentPage - 2); // Move by 2 pages for spread
+      // Add curl animation
+      const leftPage = document.querySelector('.magazine-spread .w-1\\/2:first-child');
+      if (leftPage) {
+        leftPage.classList.add('page-curl-left');
+        setTimeout(() => {
+          setCurrentPage(currentPage - 2);
+          leftPage.classList.remove('page-curl-left');
+        }, 750);
+      } else {
+        setCurrentPage(currentPage - 2);
+      }
     } else {
       setCurrentPage(0);
     }
